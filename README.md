@@ -4,8 +4,8 @@ Windows GUI 工具：自動辨識升級選卡畫面，依優先排序顯示選�
 可選擇自動按英文鍵盤上方數字鍵 1~4 選卡。
 
 ## 下載
-到右邊 **Releases** 下載 `AcolyteCardPicker-win-x64.zip`，
-解壓縮後點兩下 `AcolyteCardPicker.exe`（圖示已內嵌，單一 exe 即可）。
+到右邊 **Releases** 下載 `選卡-win-x64.zip`，
+解壓縮後點兩下 `選卡.exe`（圖示已內嵌，單一 exe 即可）。
 
 ## 功能
 - 畫面自適應：視窗大小 / F11 全螢幕 / 書籤列都不用設定

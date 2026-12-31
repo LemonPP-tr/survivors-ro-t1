@@ -348,11 +348,17 @@ class MainForm : Form
             if (_auto.Checked && slot > 0 && _stableCount >= 2 &&
                 (DateTime.Now - _lastPress).TotalSeconds > 2)
             {
-                NativeMethods.FocusGameWindow();
-                Thread.Sleep(120);
-                NativeMethods.PressDigit(slot);
-                _lastPress = DateTime.Now;
-                _status.Text = $"已自動按鍵 {slot}";
+                if (NativeMethods.FocusGameWindow())
+                {
+                    Thread.Sleep(200);
+                    NativeMethods.PressDigit(slot);
+                    _lastPress = DateTime.Now;
+                    _status.Text = $"已自動按上方數字鍵 {slot}";
+                }
+                else
+                {
+                    _status.Text = "遊戲視窗不在前景，按鍵未送出，請點一下遊戲畫面";
+                }
                 _stableCount = 0;
             }
         }
@@ -376,35 +382,68 @@ class MainForm : Form
 
 static class NativeMethods
 {
+    // 用 SendInput + 硬體掃描碼送英文鍵盤上方數字鍵（Digit1~Digit4），
+    // 瀏覽器才會收到跟實體鍵盤一樣的 KeyboardEvent.code。
     public static void PressDigit(int slot)
     {
-        byte vk = (byte)(0x30 + slot); // 英文鍵盤上方 Digit1~Digit4
-        keybd_event(vk, 0, 0, UIntPtr.Zero);
-        Thread.Sleep(60);
-        keybd_event(vk, 0, 2, UIntPtr.Zero);
+        ushort scan = (ushort)(0x01 + slot); // Digit1=0x02, Digit2=0x03, Digit3=0x04, Digit4=0x05
+        var inputs = new INPUT[2];
+        inputs[0] = KeyInput(scan, false);
+        inputs[1] = KeyInput(scan, true);
+        SendInput(1, new[] { inputs[0] }, Marshal.SizeOf<INPUT>());
+        Thread.Sleep(80);
+        SendInput(1, new[] { inputs[1] }, Marshal.SizeOf<INPUT>());
     }
 
-    public static void FocusGameWindow()
+    private static INPUT KeyInput(ushort scan, bool keyUp) => new()
     {
-        IntPtr found = IntPtr.Zero;
-        EnumWindows((hWnd, _) =>
+        type = 1, // INPUT_KEYBOARD
+        U = new InputUnion
         {
-            if (!IsWindowVisible(hWnd)) return true;
-            var sb = new StringBuilder(256);
-            GetWindowText(hWnd, sb, sb.Capacity);
-            if (sb.ToString().Contains("Survivors RO")) { found = hWnd; return false; }
-            return true;
-        }, IntPtr.Zero);
-        if (found != IntPtr.Zero) SetForegroundWindow(found);
+            ki = new KEYBDINPUT
+            {
+                wVk = 0,
+                wScan = scan,
+                dwFlags = 0x0008u | (keyUp ? 0x0002u : 0u), // SCANCODE | KEYUP
+                time = 0,
+                dwExtraInfo = IntPtr.Zero,
+            },
+        },
+    };
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct INPUT { public uint type; public InputUnion U; }
+    [StructLayout(LayoutKind.Explicit)]
+    private struct InputUnion { [FieldOffset(0)] public KEYBDINPUT ki; }
+    [StructLayout(LayoutKind.Sequential)]
+    private struct KEYBDINPUT
+    {
+        public ushort wVk; public ushort wScan; public uint dwFlags;
+        public uint time; public IntPtr dwExtraInfo;
     }
 
-    private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+    public static bool FocusGameWindow()
+    {
+        IntPtr found = WgcCapture.FindGameWindow();
+        if (found == IntPtr.Zero) return false;
+        if (GetForegroundWindow() == found) return true;
+        ShowWindow(found, 9); // SW_RESTORE
+        uint foreThread = GetWindowThreadProcessId(GetForegroundWindow(), out _);
+        uint thisThread = GetCurrentThreadId();
+        AttachThreadInput(thisThread, foreThread, true);
+        BringWindowToTop(found);
+        SetForegroundWindow(found);
+        AttachThreadInput(thisThread, foreThread, false);
+        Thread.Sleep(100);
+        return GetForegroundWindow() == found;
+    }
 
-    [DllImport("user32.dll")] private static extern bool EnumWindows(EnumWindowsProc f, IntPtr p);
-    [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hWnd);
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern int GetWindowText(IntPtr hWnd, StringBuilder s, int n);
+    [DllImport("user32.dll")] private static extern uint SendInput(uint n, INPUT[] inputs, int size);
+    [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr hWnd);
-    [DllImport("user32.dll")]
-    private static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
+    [DllImport("user32.dll")] private static extern bool BringWindowToTop(IntPtr hWnd);
+    [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr hWnd, int cmd);
+    [DllImport("user32.dll")] private static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool attach);
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
+    [DllImport("kernel32.dll")] private static extern uint GetCurrentThreadId();
 }
