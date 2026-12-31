@@ -33,6 +33,7 @@ class MainForm : Form
     private static readonly Color Green = Color.FromArgb(64, 170, 105);
 
     private CardSlotDetector _detector;
+    private readonly WgcCapture _wgc = new();
     private readonly Dictionary<string, Image> _icons = new();
     private readonly System.Windows.Forms.Timer _timer = new() { Interval = 300 };
     private readonly Label _status = new();
@@ -309,7 +310,7 @@ class MainForm : Form
     {
         try
         {
-            using var screen = CapturePrimaryScreen();
+            using var screen = _wgc.TryCapture() ?? CapturePrimaryScreen();
             var hits = _detector.DetectAdaptive(screen);
             if (hits.Count == 0)
             {
@@ -326,7 +327,7 @@ class MainForm : Form
             }
 
             int slot = AcolytePriority.ChooseBest(hits);
-            _status.Text = "偵測到選卡畫面";
+            _status.Text = _wgc.LastError == null ? "偵測到選卡畫面（WGC 抓取）" : "偵測到選卡畫面（截圖模式）";
             for (int i = 0; i < 4; i++)
             {
                 var hit = hits.FirstOrDefault(h => h.Slot == i + 1);
