@@ -1,7 +1,7 @@
-// Survivors RO 服事選卡助手 GUI（單人版排序）
+// Survivors RO 職業選卡助手 GUI（單人版排序）
 // 畫面自適應：自動找卡片圖示圓圈，視窗大小 / F11 / 書籤列都不用設定。
 // 自動選卡：按英文鍵盤上方數字鍵 1~4，按鍵前自動把遊戲視窗切到前景。
-// 排序：左邊職業技能 6 個、右邊通用技能 9 個，都可拖曳排序，名稱後標類型。
+// 排序：職業技能 6 個＋通用技能 9 個擺在同一個清單，可拖曳排序，名稱後標【職業】/【通用】。
 
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -32,15 +32,14 @@ class MainForm : Form
     private static readonly Color TextMuted = Color.FromArgb(150, 158, 175);
     private static readonly Color Green = Color.FromArgb(64, 170, 105);
 
-    private readonly CardSlotDetector _detector;
+    private CardSlotDetector _detector;
     private readonly Dictionary<string, Image> _icons = new();
     private readonly System.Windows.Forms.Timer _timer = new() { Interval = 300 };
     private readonly Label _status = new();
     private readonly Label _pick = new();
     private readonly Button _toggle = new();
     private readonly CheckBox _auto = new();
-    private readonly ListBox _classList = new();
-    private readonly ListBox _genericList = new();
+    private readonly ListBox _priorityList = new();
     private readonly Panel[] _slotPanels = new Panel[4];
     private readonly Label[] _slotLabels = new Label[4];
     private bool _running;
@@ -49,9 +48,9 @@ class MainForm : Form
 
     public MainForm()
     {
-        Text = "服事選卡助手";
-        Size = new System.Drawing.Size(920, 680);
-        MinimumSize = new System.Drawing.Size(920, 680);
+        Text = "職業選卡助手";
+        Size = new System.Drawing.Size(920, 820);
+        MinimumSize = new System.Drawing.Size(920, 820);
         StartPosition = FormStartPosition.CenterScreen;
         BackColor = Bg;
         ForeColor = TextMain;
@@ -60,7 +59,7 @@ class MainForm : Form
         string iconFolder = Path.Combine(AppContext.BaseDirectory, "icons", "ro_icon");
         if (!Directory.Exists(iconFolder)) iconFolder = Path.Combine("icons", "ro_icon");
         _detector = new CardSlotDetector(iconFolder, AcolytePriority.WantedIds);
-        foreach (string id in AcolytePriority.Order)
+        foreach (string id in EmbeddedIcons.Base64.Keys)
         {
             string path = Path.Combine(iconFolder, id + ".png");
             if (File.Exists(path)) _icons[id] = Image.FromFile(path);
@@ -70,7 +69,7 @@ class MainForm : Form
 
         var title = new Label
         {
-            Text = "✦ 服事選卡助手",
+            Text = "✦ 職業選卡助手",
             Font = new Font("Microsoft JhengHei UI", 20, FontStyle.Bold),
             ForeColor = Gold,
             Location = new System.Drawing.Point(24, 16),
@@ -83,6 +82,36 @@ class MainForm : Form
             Location = new System.Drawing.Point(26, 54),
             AutoSize = true,
         };
+
+        var classLabel2 = new Label
+        {
+            Text = "職業：",
+            ForeColor = TextMain,
+            Location = new System.Drawing.Point(330, 26),
+            AutoSize = true,
+        };
+        var classBox = new ComboBox
+        {
+            Location = new System.Drawing.Point(380, 22),
+            Size = new System.Drawing.Size(240, 28),
+            DropDownStyle = ComboBoxStyle.DropDownList,
+            BackColor = Panel,
+            ForeColor = TextMain,
+            Font = new Font("Microsoft JhengHei UI", 11),
+        };
+        foreach (var c in ClassData.Classes) classBox.Items.Add(c.Name);
+        classBox.SelectedIndex = ClassData.Classes.FindIndex(c => c.Id == "acolito");
+        classBox.SelectedIndexChanged += (_, _) =>
+        {
+            if (classBox.SelectedIndex < 0) return;
+            AcolytePriority.SetClass(ClassData.Classes[classBox.SelectedIndex]);
+            string folder = Path.Combine(AppContext.BaseDirectory, "icons", "ro_icon");
+            _detector = new CardSlotDetector(folder, AcolytePriority.WantedIds);
+            RefreshPriorityList();
+            _status.Text = $"已切換職業：{AcolytePriority.CurrentClass.Name}";
+        };
+        Controls.Add(classLabel2);
+        Controls.Add(classBox);
 
         _toggle.Text = "▶ 開始監控";
         _toggle.Font = new Font("Microsoft JhengHei UI", 11, FontStyle.Bold);
@@ -135,8 +164,7 @@ class MainForm : Form
         _pick.Location = new System.Drawing.Point(24, 218);
         _pick.Size = new System.Drawing.Size(856, 48);
 
-        var classLabel = Header("⚔ 服事職業技能排列（6 個）", 24, 276);
-        var genericLabel = Header("✧ 通用技能排列（9 個）", 472, 276);
+        var listLabel = Header("⚔ 職業＋通用技能排列（15 個）", 24, 276);
         var hint = new Label
         {
             Text = "拖曳即可換順序，越上面越優先",
@@ -145,22 +173,20 @@ class MainForm : Form
             AutoSize = true,
         };
 
-        SetupList(_classList, new System.Drawing.Point(24, 328), new System.Drawing.Size(420, 252), true);
-        SetupList(_genericList, new System.Drawing.Point(472, 328), new System.Drawing.Size(420, 252), false);
+        SetupList(_priorityList, new System.Drawing.Point(24, 328), new System.Drawing.Size(868, 450));
         RefreshPriorityList();
-        EnableDragReorder(_classList, true);
-        EnableDragReorder(_genericList, false);
+        EnableDragReorder(_priorityList);
 
         var footer = new Label
         {
             Text = "自動選卡使用英文鍵盤上方數字鍵 1~4，按鍵前會自動切換到遊戲視窗。",
             ForeColor = TextMuted,
-            Location = new System.Drawing.Point(24, 592),
+            Location = new System.Drawing.Point(24, 788),
             AutoSize = true,
         };
 
         Controls.AddRange(new Control[]
-            { title, subtitle, _toggle, _auto, _status, _pick, classLabel, genericLabel, hint, footer });
+            { title, subtitle, _toggle, _auto, _status, _pick, listLabel, hint, footer });
         _timer.Tick += (_, _) => Tick();
     }
 
@@ -173,7 +199,7 @@ class MainForm : Form
         AutoSize = true,
     };
 
-    private void SetupList(ListBox box, System.Drawing.Point loc, System.Drawing.Size size, bool classSkill)
+    private void SetupList(ListBox box, System.Drawing.Point loc, System.Drawing.Size size)
     {
         box.Location = loc;
         box.Size = size;
@@ -181,18 +207,17 @@ class MainForm : Form
         box.ForeColor = TextMain;
         box.BorderStyle = BorderStyle.None;
         box.DrawMode = DrawMode.OwnerDrawFixed;
-        box.ItemHeight = 40;
+        box.ItemHeight = 30;
         box.IntegralHeight = false;
-        box.DrawItem += (_, e) => DrawSkillItem(box, classSkill, e);
+        box.DrawItem += (_, e) => DrawSkillItem(box, e);
         Controls.Add(box);
     }
 
-    private void DrawSkillItem(ListBox box, bool classSkill, DrawItemEventArgs e)
+    private void DrawSkillItem(ListBox box, DrawItemEventArgs e)
     {
         if (e.Index < 0) return;
-        var ids = AcolytePriority.Order.Where(id => IsClassSkill(id) == classSkill).ToList();
-        if (e.Index >= ids.Count) return;
-        string id = ids[e.Index];
+        if (e.Index >= AcolytePriority.Order.Count) return;
+        string id = AcolytePriority.Order[e.Index];
         bool selected = (e.State & DrawItemState.Selected) != 0;
 
         using (var bg = new SolidBrush(selected ? Panel2 : (e.Index % 2 == 0 ? Panel : Bg)))
@@ -202,7 +227,7 @@ class MainForm : Form
                 e.Graphics.DrawRectangle(pen, e.Bounds.X + 1, e.Bounds.Y + 1, e.Bounds.Width - 3, e.Bounds.Height - 3);
 
         // 排名徽章
-        var badge = new Rectangle(e.Bounds.X + 8, e.Bounds.Y + 8, 24, 24);
+        var badge = new Rectangle(e.Bounds.X + 8, e.Bounds.Y + 3, 24, 24);
         using (var brush = new SolidBrush(e.Index == 0 ? Gold : Panel2))
             e.Graphics.FillEllipse(brush, badge);
         TextRenderer.DrawText(e.Graphics, (e.Index + 1).ToString(),
@@ -214,18 +239,18 @@ class MainForm : Form
         if (_icons.TryGetValue(id, out var icon))
         {
             e.Graphics.InterpolationMode = InterpolationMode.NearestNeighbor;
-            e.Graphics.DrawImage(icon, e.Bounds.X + 42, e.Bounds.Y + 6, 28, 28);
+            e.Graphics.DrawImage(icon, e.Bounds.X + 42, e.Bounds.Y + 1, 28, 28);
         }
 
         string name = AcolytePriority.Names.GetValueOrDefault(id, id);
         string type = AcolytePriority.Types.GetValueOrDefault(id, "");
-        string category = classSkill ? "職業" : "通用";
+        string category = IsClassSkill(id) ? "職業" : "通用";
         TextRenderer.DrawText(e.Graphics, $"{name}【{category}】",
             new Font("Microsoft JhengHei UI", 11, FontStyle.Bold),
-            new System.Drawing.Point(e.Bounds.X + 80, e.Bounds.Y + 4), TextMain);
+            new System.Drawing.Point(e.Bounds.X + 80, e.Bounds.Y + 5), TextMain);
         TextRenderer.DrawText(e.Graphics, $"【{type}】 {id}",
-            new Font("Microsoft JhengHei UI", 8),
-            new System.Drawing.Point(e.Bounds.X + 80, e.Bounds.Y + 24), TextMuted);
+            new Font("Microsoft JhengHei UI", 9),
+            new System.Drawing.Point(e.Bounds.X + 320, e.Bounds.Y + 6), TextMuted);
     }
 
     private void SetRunning(bool run)
@@ -237,25 +262,19 @@ class MainForm : Form
         if (run) _timer.Start(); else _timer.Stop();
     }
 
-    private static bool IsClassSkill(string id) => id.StartsWith("al_");
+    private static bool IsClassSkill(string id) => AcolytePriority.IsClassSkill(id);
 
     private void RefreshPriorityList()
     {
-        FillList(_classList, true);
-        FillList(_genericList, false);
+        int sel = _priorityList.SelectedIndex;
+        _priorityList.Items.Clear();
+        foreach (string id in EmbeddedIcons.Base64.Keys)
+            _priorityList.Items.Add(id);
+        if (sel >= 0 && sel < _priorityList.Items.Count) _priorityList.SelectedIndex = sel;
+        _priorityList.Invalidate();
     }
 
-    private static void FillList(ListBox box, bool classSkill)
-    {
-        int sel = box.SelectedIndex;
-        box.Items.Clear();
-        foreach (string id in AcolytePriority.Order)
-            if (IsClassSkill(id) == classSkill) box.Items.Add(id);
-        if (sel >= 0 && sel < box.Items.Count) box.SelectedIndex = sel;
-        box.Invalidate();
-    }
-
-    private void EnableDragReorder(ListBox box, bool classSkill)
+    private void EnableDragReorder(ListBox box)
     {
         box.AllowDrop = true;
         int dragFrom = -1;
@@ -277,16 +296,9 @@ class MainForm : Form
             int dragTo = box.IndexFromPoint(pt);
             if (dragTo < 0) dragTo = box.Items.Count - 1;
             if (dragFrom < 0 || dragFrom == dragTo) return;
-            var positions = AcolytePriority.Order
-                .Select((id, i) => (id, i))
-                .Where(x => IsClassSkill(x.id) == classSkill)
-                .Select(x => x.i).ToList();
-            var ids = positions.Select(i => AcolytePriority.Order[i]).ToList();
-            string moved = ids[dragFrom];
-            ids.RemoveAt(dragFrom);
-            ids.Insert(dragTo, moved);
-            for (int k = 0; k < positions.Count; k++)
-                AcolytePriority.Order[positions[k]] = ids[k];
+            string moved = AcolytePriority.Order[dragFrom];
+            AcolytePriority.Order.RemoveAt(dragFrom);
+            AcolytePriority.Order.Insert(dragTo, moved);
             RefreshPriorityList();
             box.SelectedIndex = dragTo;
             dragFrom = -1;
