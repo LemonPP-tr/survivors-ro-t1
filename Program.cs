@@ -351,9 +351,11 @@ class MainForm : Form
                 if (NativeMethods.FocusGameWindow())
                 {
                     Thread.Sleep(200);
-                    NativeMethods.PressDigit(slot);
+                    uint sent = NativeMethods.PressDigit(slot);
                     _lastPress = DateTime.Now;
-                    _status.Text = $"已自動按上方數字鍵 {slot}";
+                    _status.Text = sent > 0
+                        ? $"已自動按上方數字鍵 {slot}"
+                        : $"按鍵送出失敗（錯誤碼 {System.Runtime.InteropServices.Marshal.GetLastWin32Error()}）";
                 }
                 else
                 {
@@ -384,15 +386,16 @@ static class NativeMethods
 {
     // 用 SendInput + 硬體掃描碼送英文鍵盤上方數字鍵（Digit1~Digit4），
     // 瀏覽器才會收到跟實體鍵盤一樣的 KeyboardEvent.code。
-    public static void PressDigit(int slot)
+    public static uint PressDigit(int slot)
     {
         ushort scan = (ushort)(0x01 + slot); // Digit1=0x02, Digit2=0x03, Digit3=0x04, Digit4=0x05
         var inputs = new INPUT[2];
         inputs[0] = KeyInput(scan, false);
         inputs[1] = KeyInput(scan, true);
-        SendInput(1, new[] { inputs[0] }, Marshal.SizeOf<INPUT>());
+        uint sent = SendInput(1, new[] { inputs[0] }, Marshal.SizeOf<INPUT>());
         Thread.Sleep(80);
-        SendInput(1, new[] { inputs[1] }, Marshal.SizeOf<INPUT>());
+        sent += SendInput(1, new[] { inputs[1] }, Marshal.SizeOf<INPUT>());
+        return sent;
     }
 
     private static INPUT KeyInput(ushort scan, bool keyUp) => new()
@@ -413,8 +416,20 @@ static class NativeMethods
 
     [StructLayout(LayoutKind.Sequential)]
     private struct INPUT { public uint type; public InputUnion U; }
+    // Union 必須包含最大的 MOUSEINPUT，INPUT 總大小才會是正確的 40 bytes（x64），
+    // 否則 SendInput 會直接拒絕、按鍵送不出去。
     [StructLayout(LayoutKind.Explicit)]
-    private struct InputUnion { [FieldOffset(0)] public KEYBDINPUT ki; }
+    private struct InputUnion
+    {
+        [FieldOffset(0)] public MOUSEINPUT mi;
+        [FieldOffset(0)] public KEYBDINPUT ki;
+    }
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MOUSEINPUT
+    {
+        public int dx; public int dy; public uint mouseData;
+        public uint dwFlags; public uint time; public IntPtr dwExtraInfo;
+    }
     [StructLayout(LayoutKind.Sequential)]
     private struct KEYBDINPUT
     {
@@ -438,7 +453,7 @@ static class NativeMethods
         return GetForegroundWindow() == found;
     }
 
-    [DllImport("user32.dll")] private static extern uint SendInput(uint n, INPUT[] inputs, int size);
+    [DllImport("user32.dll", SetLastError = true)] private static extern uint SendInput(uint n, INPUT[] inputs, int size);
     [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr hWnd);
     [DllImport("user32.dll")] private static extern bool BringWindowToTop(IntPtr hWnd);
