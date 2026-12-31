@@ -50,14 +50,14 @@ public class CardSlotDetector
     }
 
     /// <summary>全桌面截圖時先裁出遊戲畫面區（不含瀏覽器 UI 與工作列）再辨識。</summary>
-    public List<CardHit> DetectInViewport(Mat screen, Rect viewport, int cardCount = 3, double threshold = 0.10)
+    public List<CardHit> DetectInViewport(Mat screen, Rect viewport, int cardCount = 3, double threshold = 0.16)
     {
         using var cropped = new Mat(screen, viewport);
         return Detect(cropped, cardCount, threshold);
     }
 
     /// <summary>screen = 遊戲畫面區截圖（BGR 或 BGRA 都可）；cardCount 通常 3，偶爾 4。</summary>
-    public List<CardHit> Detect(Mat screen, int cardCount = 3, double threshold = 0.10) // SQDIFF_NORMED 越小越像
+    public List<CardHit> Detect(Mat screen, int cardCount = 3, double threshold = 0.16) // SQDIFF_NORMED 越小越像
     {
         var hits = new List<CardHit>();
         double k = Math.Min(screen.Width / 1280.0, screen.Height / 720.0);
@@ -134,7 +134,7 @@ public class CardSlotDetector
     /// 視窗大小、F11 全螢幕、書籤列開關、解析度不同都適用。
     /// 已用 1919x1079 全桌面與 1911x851 等截圖驗證，遊玩畫面不會誤判。
     /// </summary>
-    public List<CardHit> DetectAdaptive(Mat screen, double threshold = 0.10)
+    public List<CardHit> DetectAdaptive(Mat screen, double threshold = 0.16)
     {
         using var bgr = screen.Channels() == 4
             ? screen.CvtColor(ColorConversionCodes.BGRA2BGR)
