@@ -41,8 +41,8 @@ class MainForm : Form
     private readonly Button _toggle = new();
     private readonly CheckBox _auto = new();
     private readonly ListBox _priorityList = new();
-    private readonly Panel[] _slotPanels = new Panel[4];
-    private readonly Label[] _slotLabels = new Label[4];
+    private readonly Panel[] _slotPanels = new Panel[3];
+    private readonly Label[] _slotLabels = new Label[3];
     private bool _running;
     private int _stableSlot = -1, _stableCount;
     private DateTime _lastPress = DateTime.MinValue;
@@ -135,14 +135,14 @@ class MainForm : Form
         _status.Location = new System.Drawing.Point(24, 86);
         _status.Size = new System.Drawing.Size(600, 24);
 
-        // 四格卡片顯示區
-        for (int i = 0; i < 4; i++)
+        // 三格卡片顯示區
+        for (int i = 0; i < 3; i++)
         {
             var panel = new Panel
             {
                 BackColor = Panel,
-                Location = new System.Drawing.Point(24 + i * 218, 118),
-                Size = new System.Drawing.Size(204, 92),
+                Location = new System.Drawing.Point(24 + i * 292, 118),
+                Size = new System.Drawing.Size(278, 92),
             };
             var label = new Label
             {
@@ -168,7 +168,7 @@ class MainForm : Form
         var listLabel = Header("⚔ 職業＋通用技能排列（15 個）", 24, 276);
         var hint = new Label
         {
-            Text = "拖曳即可換順序，越上面越優先",
+            Text = "拖曳即可換順序，最上面權重最高、優先選",
             ForeColor = TextMuted,
             Location = new System.Drawing.Point(24, 302),
             AutoSize = true,
@@ -180,7 +180,7 @@ class MainForm : Form
 
         var footer = new Label
         {
-            Text = "自動選卡使用英文鍵盤上方數字鍵 1~4，按鍵前會自動切換到遊戲視窗。",
+            Text = "自動選卡使用英文鍵盤上方數字鍵 1~3，按鍵前會自動切換到遊戲視窗。",
             ForeColor = TextMuted,
             Location = new System.Drawing.Point(24, 788),
             AutoSize = true,
@@ -316,7 +316,7 @@ class MainForm : Form
             {
                 _status.Text = "監控中…（非選卡畫面）";
                 _pick.Text = "";
-                for (int i = 0; i < 4; i++)
+                for (int i = 0; i < 3; i++)
                 {
                     _slotLabels[i].Text = $"第 {i + 1} 格\n—";
                     _slotLabels[i].ForeColor = TextMuted;
@@ -328,7 +328,7 @@ class MainForm : Form
 
             int slot = AcolytePriority.ChooseBest(hits);
             _status.Text = _wgc.LastError == null ? "偵測到選卡畫面（WGC 抓取）" : "偵測到選卡畫面（截圖模式）";
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < 3; i++)
             {
                 var hit = hits.FirstOrDefault(h => h.Slot == i + 1);
                 bool recommended = slot == i + 1;
