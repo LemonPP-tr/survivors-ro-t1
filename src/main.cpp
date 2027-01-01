@@ -60,7 +60,7 @@ enum ControlId {
     IDC_BANISH_EDIT, IDC_REROLL_EDIT, IDC_TEST, IDC_IMPORT, IDC_EDIT_PRIORITY,
     IDC_DEBUG, IDC_PRIORITY_LIST, IDC_TEST_LIST, IDC_UP, IDC_DOWN, IDC_SET_BANISH, IDC_OVERLAY,
     IDC_DELETE, IDC_RESTORE, IDC_LOG, IDC_WINDOW, IDC_WINDOW_REFRESH,
-    IDC_PICK_MIN, IDC_PICK_MAX, IDC_QTEF_MIN, IDC_QTEF_MAX, IDC_DELAY_RESET,
+    IDC_PICK_MIN, IDC_PICK_MAX, IDC_QTEF_MIN, IDC_QTEF_MAX, IDC_DELAY_RESET, IDC_PRIORITY_RESET,
     IDC_QTEA_MIN, IDC_QTEA_MAX
 };
 
@@ -1704,7 +1704,7 @@ static LRESULT CALLBACK PriorityListProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
             }
             if (insert != g_insertIndex) {
                 g_insertIndex = insert;
-                InvalidateRect(hwnd, nullptr, FALSE);
+                InvalidateRect(hwnd, nullptr, TRUE);
             }
         }
         return 0;
@@ -1839,12 +1839,6 @@ static void BuildUi() {
     MakeControl(L"STATIC", L"（新一局自動重置；職業選自動偵測可自動切排序）", SS_LEFT, 300, 204, 240, 22, -1);
 
     // 延遲設定區（填寫 ms，改完即時保存）
-    auto delayEdit = [&](const wchar_t* label, int x, int value, int id) {
-        MakeControl(L"STATIC", label, SS_LEFT, x, 238, 64, 22, -1);
-        HWND edit = MakeControl(L"EDIT", std::to_wstring(value).c_str(),
-                                WS_BORDER | ES_NUMBER, x + 66, 236, 44, 24, id);
-        return edit;
-    };
     MakeControl(L"STATIC", L"延遲ms", SS_LEFT, 16, 238, 44, 22, -1);
     MakeControl(L"STATIC", L"選卡", SS_LEFT, 62, 238, 30, 22, -1);
     MakeControl(L"EDIT", std::to_wstring(g_config.pickDelayMin).c_str(),
@@ -1874,6 +1868,8 @@ static void BuildUi() {
     MakeControl(L"BUTTON", L"匯出 DEBUG ZIP", BS_PUSHBUTTON, 424, 268, 120, 34, IDC_DEBUG);
 
     MakeControl(L"STATIC", L"職業技能排序（可直接拖拉調整）", SS_LEFT, 16, 314, 320, 22, -1);
+    MakeControl(L"BUTTON", L"重置", BS_PUSHBUTTON, 372, 310, 44, 26,
+                IDC_PRIORITY_RESET);
     MakeControl(L"STATIC", L"測試區", SS_LEFT, 424, 314, 120, 22, -1);
     g_priorityList = MakeControl(L"LISTBOX", L"",
         WS_BORDER | WS_VSCROLL | LBS_NOTIFY, 16, 338, 392, 260, IDC_PRIORITY_LIST);
@@ -1998,7 +1994,7 @@ static void HandleCommand(int id, int notify, HWND control) {
         g_config.qteArrowMin = 130;
         g_config.qteArrowMax = 320;
         auto setEdit = [&](int id, int value) {
-            SetWindowTextW(GetDlgItem(hwnd, id),
+            SetWindowTextW(GetDlgItem(g_hwnd, id),
                            std::to_wstring(value).c_str());
         };
         setEdit(IDC_PICK_MIN, 300);
@@ -2009,7 +2005,17 @@ static void HandleCommand(int id, int notify, HWND control) {
         setEdit(IDC_QTEA_MAX, 320);
         SaveConfig();
         PostLog(L"延遲已重置：選卡 300~700、QTE F 70~300、方向 130~320");
-        return 0;
+        break;
+    }
+    case IDC_PRIORITY_RESET: {
+        {
+            std::lock_guard<std::mutex> lock(g_matcherMutex);
+            g_matcher.GenerateProfessionPriority(g_config.profession);
+        }
+        SavePriorityAndProfession();
+        RefreshLists();
+        PostLog(L"排序已重置為預設（" + g_config.profession + L"）");
+        break;
     }
     case IDC_TEST:
         g_testRequested = true;
