@@ -48,7 +48,7 @@
 #pragma comment(lib, "windowsapp.lib")
 #endif
 
-static const wchar_t* kVersion = L"1.3.6";
+static const wchar_t* kVersion = L"1.3.7";
 static const UINT WM_APP_LOG = WM_APP + 1;
 static const UINT WM_APP_STATUS = WM_APP + 2;
 static const UINT WM_APP_REFRESH = WM_APP + 3;
@@ -633,6 +633,43 @@ static Recognition RecognizeCards(const Image& client, bool allowFallback = true
 
     for (int i = 0; i < 3; ++i) result.nameRegions[i] = nameRegions[i];
     std::wstring rawNames[3], rawLevels[3];
+    // 圖示優先快速通道：三張圖示都夠確定就直接定案，只 OCR 等級區，
+    // 跳過卡名 OCR＋重試＋全畫面 OCR（慢且容易空白）。圖示是固定圖案，
+    // 比文字穩；不確定才走下面完整的 OCR 流程。
+    if (detected.found && g_icons.Count() > 0) {
+        IconScore scores[3];
+        bool allConfident = true;
+        for (int i = 0; i < 3; ++i) {
+            scores[i] = g_icons.MatchAt(client, detected.iconCx[i],
+                                        detected.iconCy[i], detected.iconScale);
+            if (scores[i].score < 0.80 ||
+                scores[i].score - scores[i].second < 0.03)
+                allConfident = false;
+        }
+        if (allConfident) {
+            for (int i = 0; i < 3; ++i)
+                rawLevels[i] = OcrRegionCached(client, levelRegions[i], true,
+                                               useCache);
+            std::lock_guard<std::mutex> lock(g_matcherMutex);
+            for (int i = 0; i < 3; ++i) {
+                CardMatch m = g_matcher.MatchByName(i + 1, scores[i].name, L"",
+                                                    rawLevels[i], L"icon");
+                m.iconName = scores[i].name;
+                m.iconScore = scores[i].score;
+                m.iconSecond = scores[i].second;
+                result.cards.push_back(m);
+                if (m.known) ++result.recognized;
+            }
+            result.cardLike = true;
+            for (size_t i = 0; i < result.cards.size(); ++i) {
+                if (i) result.signature += L"|";
+                result.signature += result.cards[i].known
+                                        ? result.cards[i].name
+                                        : L"?" + result.cards[i].rawText;
+            }
+            return result;
+        }
+    }
     for (int i = 0; i < 3; ++i)
         rawNames[i] = OcrRegionCached(client, nameRegions[i], false, useCache);
     {
