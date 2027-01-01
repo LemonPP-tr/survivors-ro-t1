@@ -1,0 +1,1458 @@
+[
+ {
+  "zh": "狂擊",
+  "en": "Bash",
+  "type": "職業技能",
+  "cls": "劍士",
+  "id": "bash"
+ },
+ {
+  "zh": "怒爆",
+  "en": "Magnum Break",
+  "type": "職業技能",
+  "cls": "劍士",
+  "id": "mbreak"
+ },
+ {
+  "zh": "挑釁",
+  "en": "Provoke",
+  "type": "職業技能",
+  "cls": "劍士",
+  "id": "provoke"
+ },
+ {
+  "zh": "霸體",
+  "en": "Endure",
+  "type": "職業技能",
+  "cls": "劍士",
+  "id": "endure"
+ },
+ {
+  "zh": "狂暴狀態",
+  "en": "Auto Berserk",
+  "type": "職業技能",
+  "cls": "劍士",
+  "id": "aberserk"
+ },
+ {
+  "zh": "單手劍使用熟練度",
+  "en": "Sword Mastery",
+  "type": "職業技能",
+  "cls": "劍士",
+  "id": "smaster"
+ },
+ {
+  "zh": "聖靈召喚",
+  "en": "Soul Strike",
+  "type": "職業技能",
+  "cls": "魔法師",
+  "id": "flecha"
+ },
+ {
+  "zh": "火球術",
+  "en": "Fire Ball",
+  "type": "職業技能",
+  "cls": "魔法師",
+  "id": "fireball"
+ },
+ {
+  "zh": "冰箭術",
+  "en": "Cold Bolt",
+  "type": "職業技能",
+  "cls": "魔法師",
+  "id": "coldbolt"
+ },
+ {
+  "zh": "雷爆術",
+  "en": "Thunder Storm",
+  "type": "職業技能",
+  "cls": "魔法師",
+  "id": "tstorm"
+ },
+ {
+  "zh": "火狩",
+  "en": "Sight",
+  "type": "職業技能",
+  "cls": "魔法師",
+  "id": "sight"
+ },
+ {
+  "zh": "能量外套",
+  "en": "Energy Coat",
+  "type": "職業技能",
+  "cls": "魔法師",
+  "id": "ecoat"
+ },
+ {
+  "zh": "手推車",
+  "en": "Pushcart",
+  "type": "職業技能",
+  "cls": "商人",
+  "id": "pushcart"
+ },
+ {
+  "zh": "金錢攻擊",
+  "en": "Mammonite",
+  "type": "職業技能",
+  "cls": "商人",
+  "id": "mammo"
+ },
+ {
+  "zh": "大聲吶喊",
+  "en": "Crazy Uproar",
+  "type": "職業技能",
+  "cls": "商人",
+  "id": "uproar"
+ },
+ {
+  "zh": "手推車攻擊",
+  "en": "Cart Revolution",
+  "type": "職業技能",
+  "cls": "商人",
+  "id": "cartrev"
+ },
+ {
+  "zh": "露天商店",
+  "en": "Vending",
+  "type": "職業技能",
+  "cls": "商人",
+  "id": "vending"
+ },
+ {
+  "zh": "高價賣出",
+  "en": "Overcharge",
+  "type": "職業技能",
+  "cls": "商人",
+  "id": "overcharge"
+ },
+ {
+  "zh": "二連矢",
+  "en": "Double Strafe",
+  "type": "職業技能",
+  "cls": "弓箭手",
+  "id": "dstrafe"
+ },
+ {
+  "zh": "箭雨",
+  "en": "Arrow Shower",
+  "type": "職業技能",
+  "cls": "弓箭手",
+  "id": "ashower"
+ },
+ {
+  "zh": "衝鋒箭",
+  "en": "Charge Arrow",
+  "type": "職業技能",
+  "cls": "弓箭手",
+  "id": "chargearrow"
+ },
+ {
+  "zh": "心神凝聚",
+  "en": "Improve Concentration",
+  "type": "職業技能",
+  "cls": "弓箭手",
+  "id": "conc"
+ },
+ {
+  "zh": "製作箭",
+  "en": "Arrow Crafting",
+  "type": "職業技能",
+  "cls": "弓箭手",
+  "id": "arrowcraft"
+ },
+ {
+  "zh": "蒼鷹之眼",
+  "en": "Vulture's Eye",
+  "type": "職業技能",
+  "cls": "弓箭手",
+  "id": "vulture"
+ },
+ {
+  "zh": "施毒",
+  "en": "Envenom",
+  "type": "職業技能",
+  "cls": "盜賊",
+  "id": "envenom"
+ },
+ {
+  "zh": "二刀連擊",
+  "en": "Double Attack",
+  "type": "職業技能",
+  "cls": "盜賊",
+  "id": "dblatk"
+ },
+ {
+  "zh": "解毒",
+  "en": "Detoxify",
+  "type": "職業技能",
+  "cls": "盜賊",
+  "id": "tfdetox"
+ },
+ {
+  "zh": "隱匿",
+  "en": "Hiding",
+  "type": "職業技能",
+  "cls": "盜賊",
+  "id": "tfhide"
+ },
+ {
+  "zh": "噴砂",
+  "en": "Sand Attack",
+  "type": "職業技能",
+  "cls": "盜賊",
+  "id": "tfsand"
+ },
+ {
+  "zh": "投擲石頭",
+  "en": "Throw Stone",
+  "type": "職業技能",
+  "cls": "盜賊",
+  "id": "tfdodge"
+ },
+ {
+  "zh": "治癒術",
+  "en": "Heal",
+  "type": "職業技能",
+  "cls": "服事",
+  "id": "heal"
+ },
+ {
+  "zh": "神聖之光",
+  "en": "Holy Light",
+  "type": "職業技能",
+  "cls": "服事",
+  "id": "holylight"
+ },
+ {
+  "zh": "光獵",
+  "en": "Ruwach",
+  "type": "職業技能",
+  "cls": "服事",
+  "id": "ruwach"
+ },
+ {
+  "zh": "天使之賜福",
+  "en": "Blessing",
+  "type": "職業技能",
+  "cls": "服事",
+  "id": "blessing"
+ },
+ {
+  "zh": "天使之淚",
+  "en": "Aqua Benedicta",
+  "type": "職業技能",
+  "cls": "服事",
+  "id": "pneuma"
+ },
+ {
+  "zh": "傳送之陣",
+  "en": "Warp Portal",
+  "type": "職業技能",
+  "cls": "服事",
+  "id": "warp"
+ },
+ {
+  "zh": "迴旋踢",
+  "en": "Tornado Kick",
+  "type": "職業技能",
+  "cls": "跆拳少年",
+  "id": "tkstorm"
+ },
+ {
+  "zh": "砸踢",
+  "en": "Heel Drop",
+  "type": "職業技能",
+  "cls": "跆拳少年",
+  "id": "tkdown"
+ },
+ {
+  "zh": "轉身踢",
+  "en": "Roundhouse Kick",
+  "type": "職業技能",
+  "cls": "跆拳少年",
+  "id": "tkturn"
+ },
+ {
+  "zh": "跳高",
+  "en": "High Jump",
+  "type": "職業技能",
+  "cls": "跆拳少年",
+  "id": "tkcounter"
+ },
+ {
+  "zh": "跑步",
+  "en": "Running",
+  "type": "職業技能",
+  "cls": "跆拳少年",
+  "id": "tkrun"
+ },
+ {
+  "zh": "溫暖的風",
+  "en": "Mild Wind",
+  "type": "職業技能",
+  "cls": "跆拳少年",
+  "id": "tkwind"
+ },
+ {
+  "zh": "三連攻擊",
+  "en": "Triple Action",
+  "type": "職業技能",
+  "cls": "神槍手",
+  "id": "gstriple"
+ },
+ {
+  "zh": "亡命之徒",
+  "en": "Desperado",
+  "type": "職業技能",
+  "cls": "神槍手",
+  "id": "gsdesp"
+ },
+ {
+  "zh": "百步穿楊",
+  "en": "Tracking",
+  "type": "職業技能",
+  "cls": "神槍手",
+  "id": "gstrack"
+ },
+ {
+  "zh": "彈片四射",
+  "en": "Dust",
+  "type": "職業技能",
+  "cls": "神槍手",
+  "id": "gsdust"
+ },
+ {
+  "zh": "四面埋伏",
+  "en": "Ground Drift",
+  "type": "職業技能",
+  "cls": "神槍手",
+  "id": "gsdrift"
+ },
+ {
+  "zh": "格林狂熱",
+  "en": "Gatling Fever",
+  "type": "職業技能",
+  "cls": "神槍手",
+  "id": "gsgatling"
+ },
+ {
+  "zh": "風魔飛鏢",
+  "en": "Fuuma Shuriken",
+  "type": "職業技能",
+  "cls": "忍者",
+  "id": "njfuuma"
+ },
+ {
+  "zh": "飛刀雨",
+  "en": "Lluvia de Kunai",
+  "type": "職業技能",
+  "cls": "忍者",
+  "id": "njkunai"
+ },
+ {
+  "zh": "霧裡砍劈",
+  "en": "Kasumikiri",
+  "type": "職業技能",
+  "cls": "忍者",
+  "id": "njkasumi"
+ },
+ {
+  "zh": "四印忍法",
+  "en": "Ninpou de los 4 Sellos",
+  "type": "職業技能",
+  "cls": "忍者",
+  "id": "njninpou"
+ },
+ {
+  "zh": "投擲金錢",
+  "en": "Zeny Nage",
+  "type": "職業技能",
+  "cls": "忍者",
+  "id": "njzeny"
+ },
+ {
+  "zh": "影·惡夢",
+  "en": "Kage Akumu",
+  "type": "職業技能",
+  "cls": "忍者",
+  "id": "njakumu"
+ },
+ {
+  "zh": "連鎖電擊",
+  "en": "Chain Lightning",
+  "type": "職業技能",
+  "cls": "巫師",
+  "id": "jupitel"
+ },
+ {
+  "zh": "屬性漩渦",
+  "en": "Tetra Vortex",
+  "type": "職業技能",
+  "cls": "巫師",
+  "id": "heavens"
+ },
+ {
+  "zh": "冰刃之牆",
+  "en": "Ice Wall",
+  "type": "職業技能",
+  "cls": "巫師",
+  "id": "quag"
+ },
+ {
+  "zh": "暴風雪",
+  "en": "Storm Gust",
+  "type": "職業技能",
+  "cls": "巫師",
+  "id": "sgust"
+ },
+ {
+  "zh": "怒雷強擊",
+  "en": "Lord of Vermilion",
+  "type": "職業技能",
+  "cls": "巫師",
+  "id": "lov"
+ },
+ {
+  "zh": "隕石術",
+  "en": "Meteor Storm",
+  "type": "職業技能",
+  "cls": "巫師",
+  "id": "meteor"
+ },
+ {
+  "zh": "怪物互擊",
+  "en": "Bowling Bash",
+  "type": "職業技能",
+  "cls": "騎士",
+  "id": "kbowl"
+ },
+ {
+  "zh": "騎乘攻擊",
+  "en": "Brandish Spear",
+  "type": "職業技能",
+  "cls": "騎士",
+  "id": "kbrand"
+ },
+ {
+  "zh": "投擲長矛攻擊",
+  "en": "Spear Boomerang",
+  "type": "職業技能",
+  "cls": "騎士",
+  "id": "kboom"
+ },
+ {
+  "zh": "連刺攻擊",
+  "en": "Pierce",
+  "type": "職業技能",
+  "cls": "騎士",
+  "id": "kpierce"
+ },
+ {
+  "zh": "反擊",
+  "en": "Counter Attack",
+  "type": "職業技能",
+  "cls": "騎士",
+  "id": "kcounter"
+ },
+ {
+  "zh": "雙手劍攻擊速度增加",
+  "en": "Two-Hand Quicken",
+  "type": "職業技能",
+  "cls": "騎士",
+  "id": "kquick"
+ },
+ {
+  "zh": "聖十字攻擊",
+  "en": "Holy Cross",
+  "type": "職業技能",
+  "cls": "十字軍",
+  "id": "crhcross"
+ },
+ {
+  "zh": "聖十字審判",
+  "en": "Grand Cross",
+  "type": "職業技能",
+  "cls": "十字軍",
+  "id": "crgrand"
+ },
+ {
+  "zh": "迴旋盾擊",
+  "en": "Shield Boomerang",
+  "type": "職業技能",
+  "cls": "十字軍",
+  "id": "crshield"
+ },
+ {
+  "zh": "騎乘術",
+  "en": "Peco Peco Ride",
+  "type": "職業技能",
+  "cls": "十字軍",
+  "id": "crcharge"
+ },
+ {
+  "zh": "長矛加速術",
+  "en": "Spear Quicken",
+  "type": "職業技能",
+  "cls": "十字軍",
+  "id": "crdevo"
+ },
+ {
+  "zh": "防禦架式",
+  "en": "Guardia",
+  "type": "職業技能",
+  "cls": "十字軍",
+  "id": "crdef"
+ },
+ {
+  "zh": "自動念咒",
+  "en": "Hindsight",
+  "type": "職業技能",
+  "cls": "賢者",
+  "id": "saendow"
+ },
+ {
+  "zh": "火元素領域 / 水元素領域 / 風元素領域",
+  "en": "Volcano / Deluge / Violent Gale",
+  "type": "職業技能",
+  "cls": "賢者",
+  "id": "sazone"
+ },
+ {
+  "zh": "魔法懲罰",
+  "en": "Magic Rod",
+  "type": "職業技能",
+  "cls": "賢者",
+  "id": "sarod"
+ },
+ {
+  "zh": "念咒拆除",
+  "en": "Spell Breaker",
+  "type": "職業技能",
+  "cls": "賢者",
+  "id": "sabreak"
+ },
+ {
+  "zh": "地震術",
+  "en": "Earth Spike",
+  "type": "職業技能",
+  "cls": "賢者",
+  "id": "saspike"
+ },
+ {
+  "zh": "隨機技能",
+  "en": "Abracadabra",
+  "type": "職業技能",
+  "cls": "賢者",
+  "id": "saabra"
+ },
+ {
+  "zh": "動物猛擊",
+  "en": "Beast Strafing",
+  "type": "職業技能",
+  "cls": "獵人",
+  "id": "htblitz"
+ },
+ {
+  "zh": "幻影箭",
+  "en": "Phantasmic Arrow",
+  "type": "職業技能",
+  "cls": "獵人",
+  "id": "htankle"
+ },
+ {
+  "zh": "閃電衝擊",
+  "en": "Blitz Beat",
+  "type": "職業技能",
+  "cls": "獵人",
+  "id": "htfreeze"
+ },
+ {
+  "zh": "鋼製喙",
+  "en": "Steel Crow",
+  "type": "職業技能",
+  "cls": "獵人",
+  "id": "htsand"
+ },
+ {
+  "zh": "獵鷹尋敵",
+  "en": "Detect",
+  "type": "職業技能",
+  "cls": "獵人",
+  "id": "htclay"
+ },
+ {
+  "zh": "爆散陷阱",
+  "en": "Claymore Trap",
+  "type": "職業技能",
+  "cls": "獵人",
+  "id": "htmine"
+ },
+ {
+  "zh": "樂器攻擊",
+  "en": "Musical Strike",
+  "type": "職業技能",
+  "cls": "吟遊詩人",
+  "id": "bdstrike"
+ },
+ {
+  "zh": "操控樂器",
+  "en": "Musical Lesson",
+  "type": "職業技能",
+  "cls": "吟遊詩人",
+  "id": "bdlesson"
+ },
+ {
+  "zh": "不諧和音",
+  "en": "Dissonance",
+  "type": "職業技能",
+  "cls": "吟遊詩人",
+  "id": "bddiss"
+ },
+ {
+  "zh": "冷笑話",
+  "en": "Frost Joker",
+  "type": "職業技能",
+  "cls": "吟遊詩人",
+  "id": "bdfrost"
+ },
+ {
+  "zh": "海羅默德的手杖",
+  "en": "Hermode's Rod",
+  "type": "職業技能",
+  "cls": "吟遊詩人",
+  "id": "bdhermod"
+ },
+ {
+  "zh": "殘響",
+  "en": "Reverberation",
+  "type": "職業技能",
+  "cls": "吟遊詩人",
+  "id": "bdreverb"
+ },
+ {
+  "zh": "撒水祈福",
+  "en": "Aspersio",
+  "type": "職業技能",
+  "cls": "祭司",
+  "id": "prasp"
+ },
+ {
+  "zh": "十字驅魔攻擊",
+  "en": "Magnus Exorcismus",
+  "type": "職業技能",
+  "cls": "祭司",
+  "id": "prmgx"
+ },
+ {
+  "zh": "犧牲祈福",
+  "en": "Suffragium",
+  "type": "職業技能",
+  "cls": "祭司",
+  "id": "prsuf"
+ },
+ {
+  "zh": "光耀之堂",
+  "en": "Sanctuary",
+  "type": "職業技能",
+  "cls": "祭司",
+  "id": "prsan"
+ },
+ {
+  "zh": "轉生術",
+  "en": "Turn Undead",
+  "type": "職業技能",
+  "cls": "祭司",
+  "id": "prtun"
+ },
+ {
+  "zh": "聖母之祈福",
+  "en": "Assumptio",
+  "type": "職業技能",
+  "cls": "祭司",
+  "id": "prasu"
+ },
+ {
+  "zh": "蓄氣",
+  "en": "Summon Spirit Sphere",
+  "type": "職業技能",
+  "cls": "武道家",
+  "id": "mosphere"
+ },
+ {
+  "zh": "伏虎拳",
+  "en": "Tiger Knuckle Fist",
+  "type": "職業技能",
+  "cls": "武道家",
+  "id": "motiger"
+ },
+ {
+  "zh": "弓身彈影",
+  "en": "Body Relocation",
+  "type": "職業技能",
+  "cls": "武道家",
+  "id": "mosnap"
+ },
+ {
+  "zh": "浸透勁",
+  "en": "Occult Impaction",
+  "type": "職業技能",
+  "cls": "武道家",
+  "id": "mooccult"
+ },
+ {
+  "zh": "猛虎硬爬山",
+  "en": "Palm Push Strike",
+  "type": "職業技能",
+  "cls": "武道家",
+  "id": "mopalm"
+ },
+ {
+  "zh": "金剛不壞",
+  "en": "Steel Body",
+  "type": "職業技能",
+  "cls": "武道家",
+  "id": "mosteel"
+ },
+ {
+  "zh": "大地之擊",
+  "en": "Hammerfall",
+  "type": "職業技能",
+  "cls": "鐵匠",
+  "id": "bshammer"
+ },
+ {
+  "zh": "速度激發",
+  "en": "Adrenaline Rush",
+  "type": "職業技能",
+  "cls": "鐵匠",
+  "id": "bsadren"
+ },
+ {
+  "zh": "凶砍",
+  "en": "Over Thrust",
+  "type": "職業技能",
+  "cls": "鐵匠",
+  "id": "bsover"
+ },
+ {
+  "zh": "手推車終結技",
+  "en": "High Speed Cart Ram",
+  "type": "職業技能",
+  "cls": "鐵匠",
+  "id": "bscart"
+ },
+ {
+  "zh": "野蠻凶砍",
+  "en": "Melt Down",
+  "type": "職業技能",
+  "cls": "鐵匠",
+  "id": "bsmelt"
+ },
+ {
+  "zh": "強化火屬性",
+  "en": "Skin Tempering",
+  "type": "職業技能",
+  "cls": "鐵匠",
+  "id": "bsskin"
+ },
+ {
+  "zh": "生命體召喚",
+  "en": "Call Homunculus",
+  "type": "職業技能",
+  "cls": "鍊金術師",
+  "id": "amhomun"
+ },
+ {
+  "zh": "火煙瓶投擲",
+  "en": "Demonstration",
+  "type": "職業技能",
+  "cls": "鍊金術師",
+  "id": "amplant"
+ },
+ {
+  "zh": "所有化學武器保護",
+  "en": "Full Chemical Protection",
+  "type": "職業技能",
+  "cls": "鍊金術師",
+  "id": "amsphere"
+ },
+ {
+  "zh": "強酸攻擊",
+  "en": "Acid Terror",
+  "type": "職業技能",
+  "cls": "鍊金術師",
+  "id": "amacid"
+ },
+ {
+  "zh": "配藥",
+  "en": "Pharmacy",
+  "type": "職業技能",
+  "cls": "鍊金術師",
+  "id": "ampharm"
+ },
+ {
+  "zh": "強酸火煙瓶投擲",
+  "en": "Acid Demonstration",
+  "type": "職業技能",
+  "cls": "鍊金術師",
+  "id": "amdemo"
+ },
+ {
+  "zh": "毒刃",
+  "en": "Throw Venom Knife",
+  "type": "職業技能",
+  "cls": "刺客",
+  "id": "asgrim"
+ },
+ {
+  "zh": "音速投擲",
+  "en": "Sonic Blow",
+  "type": "職業技能",
+  "cls": "刺客",
+  "id": "assonic"
+ },
+ {
+  "zh": "偽裝",
+  "en": "Cloaking",
+  "type": "職業技能",
+  "cls": "刺客",
+  "id": "asreact"
+ },
+ {
+  "zh": "致命塗毒",
+  "en": "Enchant Deadly Poison",
+  "type": "職業技能",
+  "cls": "刺客",
+  "id": "asedp"
+ },
+ {
+  "zh": "毒性感染",
+  "en": "Venom Splasher",
+  "type": "職業技能",
+  "cls": "刺客",
+  "id": "asmeteor"
+ },
+ {
+  "zh": "心靈震波",
+  "en": "Soul Destroyer",
+  "type": "職業技能",
+  "cls": "刺客",
+  "id": "assoul"
+ },
+ {
+  "zh": "背刺",
+  "en": "Back Stab",
+  "type": "職業技能",
+  "cls": "流氓",
+  "id": "rgback"
+ },
+ {
+  "zh": "霸王魂",
+  "en": "Reject Sword",
+  "type": "職業技能",
+  "cls": "流氓",
+  "id": "rgraid"
+ },
+ {
+  "zh": "脅持",
+  "en": "Intimidate",
+  "type": "職業技能",
+  "cls": "流氓",
+  "id": "rgsnatch"
+ },
+ {
+  "zh": "卸除",
+  "en": "Divest",
+  "type": "職業技能",
+  "cls": "流氓",
+  "id": "rgstrip"
+ },
+ {
+  "zh": "偷錢",
+  "en": "Steal Coin",
+  "type": "職業技能",
+  "cls": "流氓",
+  "id": "rgcoin"
+ },
+ {
+  "zh": "抄襲",
+  "en": "Plagiarism",
+  "type": "職業技能",
+  "cls": "流氓",
+  "id": "rgplag"
+ },
+ {
+  "zh": "纏箭投擲",
+  "en": "Slinging Arrow",
+  "type": "職業技能",
+  "cls": "舞孃",
+  "id": "dcsling"
+ },
+ {
+  "zh": "操控樂器",
+  "en": "Musical Lesson",
+  "type": "職業技能",
+  "cls": "舞孃",
+  "id": "dclesson"
+ },
+ {
+  "zh": "眨眼之誘",
+  "en": "Wink of Charm",
+  "type": "職業技能",
+  "cls": "舞孃",
+  "id": "dcwink"
+ },
+ {
+  "zh": "醜陋之舞",
+  "en": "Ugly Dance",
+  "type": "職業技能",
+  "cls": "舞孃",
+  "id": "dcugly"
+ },
+ {
+  "zh": "狂歡週末夜",
+  "en": "Saturday Night Fever",
+  "type": "職業技能",
+  "cls": "舞孃",
+  "id": "dcfever"
+ },
+ {
+  "zh": "大暴雨",
+  "en": "Severe Rainstorm",
+  "type": "職業技能",
+  "cls": "舞孃",
+  "id": "dcrain"
+ },
+ {
+  "zh": "風魔飛鏢·掌握",
+  "en": "Fuuma Shouaku",
+  "type": "職業技能",
+  "cls": "日影忍者",
+  "id": "kgshouaku"
+ },
+ {
+  "zh": "炸彈飛刀",
+  "en": "Bakuretsu Kunai",
+  "type": "職業技能",
+  "cls": "日影忍者",
+  "id": "kgbaku"
+ },
+ {
+  "zh": "影之舞",
+  "en": "Kage no Mai",
+  "type": "職業技能",
+  "cls": "日影忍者",
+  "id": "kgmai"
+ },
+ {
+  "zh": "影隱",
+  "en": "Kagekakusi",
+  "type": "職業技能",
+  "cls": "日影忍者",
+  "id": "kgkakusi"
+ },
+ {
+  "zh": "飛刀·迴轉",
+  "en": "Kunai Kaiten",
+  "type": "職業技能",
+  "cls": "日影忍者",
+  "id": "kgkaiten"
+ },
+ {
+  "zh": "暗轉砲",
+  "en": "Antenpou",
+  "type": "職業技能",
+  "cls": "日影忍者",
+  "id": "kgantenpou"
+ },
+ {
+  "zh": "變形的上弦月",
+  "en": "Zangetsu",
+  "type": "職業技能",
+  "cls": "月影忍者",
+  "id": "obzangetsu"
+ },
+ {
+  "zh": "飛刀·歪曲",
+  "en": "Kunai Waikyoku",
+  "type": "職業技能",
+  "cls": "月影忍者",
+  "id": "obwaikyoku"
+ },
+ {
+  "zh": "陰月的幻影",
+  "en": "Oborogensou",
+  "type": "職業技能",
+  "cls": "月影忍者",
+  "id": "obgensou"
+ },
+ {
+  "zh": "幻術·迷惑",
+  "en": "Genwaku",
+  "type": "職業技能",
+  "cls": "月影忍者",
+  "id": "obgenwaku"
+ },
+ {
+  "zh": "花吹雪",
+  "en": "Hanafubuki",
+  "type": "職業技能",
+  "cls": "月影忍者",
+  "id": "obhana"
+ },
+ {
+  "zh": "不祥的紅月",
+  "en": "Akaitsuki",
+  "type": "職業技能",
+  "cls": "月影忍者",
+  "id": "obakai"
+ },
+ {
+  "zh": "瞬速子彈",
+  "en": "Quick Draw Shot",
+  "type": "職業技能",
+  "cls": "叛亂者",
+  "id": "rlquick"
+ },
+ {
+  "zh": "殺戮暗舞",
+  "en": "Fire Dance",
+  "type": "職業技能",
+  "cls": "叛亂者",
+  "id": "rldance"
+ },
+ {
+  "zh": "毀滅重擊",
+  "en": "Anti-Material Blast",
+  "type": "職業技能",
+  "cls": "叛亂者",
+  "id": "rlamblast"
+ },
+ {
+  "zh": "根源破壞",
+  "en": "Slug Shot",
+  "type": "職業技能",
+  "cls": "叛亂者",
+  "id": "rlslug"
+ },
+ {
+  "zh": "破壞怒吼",
+  "en": "Howling Mine",
+  "type": "職業技能",
+  "cls": "叛亂者",
+  "id": "rlmine"
+ },
+ {
+  "zh": "加速子彈",
+  "en": "Heat Barrel",
+  "type": "職業技能",
+  "cls": "叛亂者",
+  "id": "rlheat"
+ },
+ {
+  "zh": "太陽的溫暖",
+  "en": "Warmth of the Sun",
+  "type": "職業技能",
+  "cls": "拳聖",
+  "id": "sgsun"
+ },
+ {
+  "zh": "月亮的溫暖",
+  "en": "Warmth of the Moon",
+  "type": "職業技能",
+  "cls": "拳聖",
+  "id": "sgmoon"
+ },
+ {
+  "zh": "星星的溫暖",
+  "en": "Warmth of the Stars",
+  "type": "職業技能",
+  "cls": "拳聖",
+  "id": "sgstar"
+ },
+ {
+  "zh": "太陽和月亮和星星的平安感",
+  "en": "Comfort of the Sun, Moon and Stars",
+  "type": "職業技能",
+  "cls": "拳聖",
+  "id": "sgcomfort"
+ },
+ {
+  "zh": "太陽和月亮和星星的憎惡",
+  "en": "Hatred of the Sun, Moon and Stars",
+  "type": "職業技能",
+  "cls": "拳聖",
+  "id": "sghatred"
+ },
+ {
+  "zh": "太陽和月亮和星星的融合",
+  "en": "Union of the Sun, Moon and Stars",
+  "type": "職業技能",
+  "cls": "拳聖",
+  "id": "sgunion"
+ },
+ {
+  "zh": "艾斯麻",
+  "en": "Esma",
+  "type": "職業技能",
+  "cls": "悟靈士",
+  "id": "slesma"
+ },
+ {
+  "zh": "艾斯敦",
+  "en": "Estun",
+  "type": "職業技能",
+  "cls": "悟靈士",
+  "id": "slestun"
+ },
+ {
+  "zh": "艾斯提",
+  "en": "Estin",
+  "type": "職業技能",
+  "cls": "悟靈士",
+  "id": "slestin"
+ },
+ {
+  "zh": "凱誣僕與凱易特",
+  "en": "Kaupe y Kaite",
+  "type": "職業技能",
+  "cls": "悟靈士",
+  "id": "slkaupe"
+ },
+ {
+  "zh": "職業的靈魂",
+  "en": "Spirit of the Classes",
+  "type": "職業技能",
+  "cls": "悟靈士",
+  "id": "slspirit"
+ },
+ {
+  "zh": "凱阿希與艾斯克",
+  "en": "Kaahi y Eske",
+  "type": "職業技能",
+  "cls": "悟靈士",
+  "id": "slkaahi"
+ },
+ {
+  "zh": "狂擊",
+  "en": "Bash",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "tajo"
+ },
+ {
+  "zh": "靈魂之劍",
+  "en": "Espadas Espirituales",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "orbe"
+ },
+ {
+  "zh": "火箭術",
+  "en": "Fire Bolt",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "fuego"
+ },
+ {
+  "zh": "奧義箭亂舞",
+  "en": "Arrow Vulcan",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "bdvulcan"
+ },
+ {
+  "zh": "天使之怒",
+  "en": "Lex Aeterna",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "prlae"
+ },
+ {
+  "zh": "聖之祈福",
+  "en": "B.S. Sacramenti",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "prbss"
+ },
+ {
+  "zh": "六合拳",
+  "en": "Triple Attack",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "motriple"
+ },
+ {
+  "zh": "連環全身掌",
+  "en": "Chain Combo",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "mochain"
+ },
+ {
+  "zh": "彈指神通",
+  "en": "Finger Offensive",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "mofinger"
+ },
+ {
+  "zh": "武器值最大化",
+  "en": "Maximize Power",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "bsmax"
+ },
+ {
+  "zh": "無視體型攻擊",
+  "en": "Weapon Perfection",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "bsperf"
+ },
+ {
+  "zh": "戰鬥鍛造",
+  "en": "Forja de batalla",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "bsforge"
+ },
+ {
+  "zh": "藥水投擲",
+  "en": "Potion Pitcher",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "ampotion"
+ },
+ {
+  "zh": "偽裝",
+  "en": "Cloaking",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "ascloak"
+ },
+ {
+  "zh": "快速恢復",
+  "en": "Increase Recuperative Power",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "irp"
+ },
+ {
+  "zh": "雷擊術",
+  "en": "Lightning Bolt",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "rayo"
+ },
+ {
+  "zh": "彈幣",
+  "en": "Coin Flick",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "coinflick"
+ },
+ {
+  "zh": "硬幣炸彈",
+  "en": "Coin Bomb",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "coinbomb"
+ },
+ {
+  "zh": "奧義箭亂舞",
+  "en": "Arrow Vulcan",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "avulcan"
+ },
+ {
+  "zh": "箭雨風暴",
+  "en": "Arrow Storm",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "astorm"
+ },
+ {
+  "zh": "瞄準標靶",
+  "en": "Aimed Bolt",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "aimbolt"
+ },
+ {
+  "zh": "漸強之箭",
+  "en": "Crescive Bolt",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "crescive"
+ },
+ {
+  "zh": "狂野步伐",
+  "en": "Wild Walk",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "wildwalk"
+ },
+ {
+  "zh": "菁英狙擊",
+  "en": "Unlimit",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "unlimit"
+ },
+ {
+  "zh": "偷竊",
+  "en": "Steal",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "tfsteal"
+ },
+ {
+  "zh": "大步後退",
+  "en": "Back Slide",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "tfslide"
+ },
+ {
+  "zh": "毒刃",
+  "en": "Throw Venom Knife",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "vknife"
+ },
+ {
+  "zh": "音速投擲",
+  "en": "Sonic Blow",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "sonic"
+ },
+ {
+  "zh": "病毒散撥",
+  "en": "Venom Dust",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "vdust"
+ },
+ {
+  "zh": "毒性感染",
+  "en": "Venom Splasher",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "splasher"
+ },
+ {
+  "zh": "加速術",
+  "en": "Increase AGI",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "incagi"
+ },
+ {
+  "zh": "天使之障壁",
+  "en": "Angelus",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "angelus"
+ },
+ {
+  "zh": "怒爆靈氣",
+  "en": "Magnum Aura",
+  "type": "職業技能",
+  "cls": "進階",
+  "id": "aura"
+ },
+ {
+  "zh": "體力",
+  "en": "Vitalidad",
+  "type": "通用技能",
+  "cls": "通用",
+  "id": "vit"
+ },
+ {
+  "zh": "敏捷",
+  "en": "Agilidad",
+  "type": "通用技能",
+  "cls": "通用",
+  "id": "agi"
+ },
+ {
+  "zh": "力量",
+  "en": "Fuerza",
+  "type": "通用技能",
+  "cls": "通用",
+  "id": "fue"
+ },
+ {
+  "zh": "專注",
+  "en": "Concentración",
+  "type": "通用技能",
+  "cls": "通用",
+  "id": "con"
+ },
+ {
+  "zh": "迅捷",
+  "en": "Celeridad",
+  "type": "通用技能",
+  "cls": "通用",
+  "id": "cel"
+ },
+ {
+  "zh": "疾攻",
+  "en": "Ímpetu",
+  "type": "通用技能",
+  "cls": "通用",
+  "id": "imp"
+ },
+ {
+  "zh": "致命",
+  "en": "Letalidad",
+  "type": "通用技能",
+  "cls": "通用",
+  "id": "let"
+ },
+ {
+  "zh": "廣域",
+  "en": "Amplitud",
+  "type": "通用技能",
+  "cls": "通用",
+  "id": "amp"
+ },
+ {
+  "zh": "磁力",
+  "en": "Imán",
+  "type": "通用技能",
+  "cls": "通用",
+  "id": "ima"
+ },
+ {
+  "zh": "恢復",
+  "en": "Regeneración",
+  "type": "通用技能",
+  "cls": "通用",
+  "id": "reg"
+ },
+ {
+  "zh": "吸血",
+  "en": "Robo de vida",
+  "type": "通用技能",
+  "cls": "通用",
+  "id": "robo"
+ },
+ {
+  "zh": "盛宴",
+  "en": "Banquete",
+  "type": "通用技能",
+  "cls": "(滿等)通用技能",
+  "id": "banquete"
+ },
+ {
+  "zh": "烈火戰車",
+  "en": "Full Throttle",
+  "type": "通用技能",
+  "cls": "(滿等)通用技能",
+  "id": "full_throttle"
+ }
+]
