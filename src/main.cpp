@@ -48,7 +48,7 @@
 #pragma comment(lib, "windowsapp.lib")
 #endif
 
-static const wchar_t* kVersion = L"1.3.9";
+static const wchar_t* kVersion = L"1.4.0";
 static const UINT WM_APP_LOG = WM_APP + 1;
 static const UINT WM_APP_STATUS = WM_APP + 2;
 static const UINT WM_APP_REFRESH = WM_APP + 3;
@@ -60,7 +60,7 @@ enum ControlId {
     IDC_BANISH_EDIT, IDC_REROLL_EDIT, IDC_TEST, IDC_IMPORT, IDC_EDIT_PRIORITY,
     IDC_DEBUG, IDC_PRIORITY_LIST, IDC_TEST_LIST, IDC_UP, IDC_DOWN, IDC_SET_BANISH, IDC_OVERLAY,
     IDC_DELETE, IDC_RESTORE, IDC_LOG, IDC_WINDOW, IDC_WINDOW_REFRESH,
-    IDC_PICK_MIN, IDC_PICK_MAX, IDC_QTEF_MIN, IDC_QTEF_MAX,
+    IDC_PICK_MIN, IDC_PICK_MAX, IDC_QTEF_MIN, IDC_QTEF_MAX, IDC_DELAY_RESET,
     IDC_QTEA_MIN, IDC_QTEA_MAX
 };
 
@@ -1845,21 +1845,27 @@ static void BuildUi() {
                                 WS_BORDER | ES_NUMBER, x + 66, 236, 44, 24, id);
         return edit;
     };
-    MakeControl(L"STATIC", L"延遲ms", SS_LEFT, 16, 238, 52, 22, -1);
-    delayEdit(L"選卡", 72, g_config.pickDelayMin, IDC_PICK_MIN);
-    MakeControl(L"STATIC", L"~", SS_LEFT, 184, 238, 12, 22, -1);
+    MakeControl(L"STATIC", L"延遲ms", SS_LEFT, 16, 238, 44, 22, -1);
+    MakeControl(L"STATIC", L"選卡", SS_LEFT, 62, 238, 30, 22, -1);
+    MakeControl(L"EDIT", std::to_wstring(g_config.pickDelayMin).c_str(),
+                WS_BORDER | ES_NUMBER, 94, 236, 38, 24, IDC_PICK_MIN);
+    MakeControl(L"STATIC", L"~", SS_LEFT, 134, 238, 10, 22, -1);
     MakeControl(L"EDIT", std::to_wstring(g_config.pickDelayMax).c_str(),
-                WS_BORDER | ES_NUMBER, 198, 236, 44, 24, IDC_PICK_MAX);
-    delayEdit(L"QTE F", 252, g_config.qteFMin, IDC_QTEF_MIN);
-    MakeControl(L"STATIC", L"~", SS_LEFT, 364, 238, 12, 22, -1);
+                WS_BORDER | ES_NUMBER, 146, 236, 38, 24, IDC_PICK_MAX);
+    MakeControl(L"BUTTON", L"重置", BS_PUSHBUTTON, 188, 236, 44, 24,
+                IDC_DELAY_RESET);
+    MakeControl(L"STATIC", L"QTE F", SS_LEFT, 238, 238, 38, 22, -1);
+    MakeControl(L"EDIT", std::to_wstring(g_config.qteFMin).c_str(),
+                WS_BORDER | ES_NUMBER, 278, 236, 38, 24, IDC_QTEF_MIN);
+    MakeControl(L"STATIC", L"~", SS_LEFT, 318, 238, 10, 22, -1);
     MakeControl(L"EDIT", std::to_wstring(g_config.qteFMax).c_str(),
-                WS_BORDER | ES_NUMBER, 378, 236, 44, 24, IDC_QTEF_MAX);
-    MakeControl(L"STATIC", L"方向", SS_LEFT, 432, 238, 36, 22, -1);
+                WS_BORDER | ES_NUMBER, 330, 236, 38, 24, IDC_QTEF_MAX);
+    MakeControl(L"STATIC", L"方向", SS_LEFT, 376, 238, 30, 22, -1);
     MakeControl(L"EDIT", std::to_wstring(g_config.qteArrowMin).c_str(),
-                WS_BORDER | ES_NUMBER, 470, 236, 36, 24, IDC_QTEA_MIN);
-    MakeControl(L"STATIC", L"~", SS_LEFT, 508, 238, 10, 22, -1);
+                WS_BORDER | ES_NUMBER, 408, 236, 38, 24, IDC_QTEA_MIN);
+    MakeControl(L"STATIC", L"~", SS_LEFT, 448, 238, 10, 22, -1);
     MakeControl(L"EDIT", std::to_wstring(g_config.qteArrowMax).c_str(),
-                WS_BORDER | ES_NUMBER, 520, 236, 36, 24, IDC_QTEA_MAX);
+                WS_BORDER | ES_NUMBER, 460, 236, 38, 24, IDC_QTEA_MAX);
 
     MakeControl(L"BUTTON", L"測試辨識（不按鍵）", BS_PUSHBUTTON, 16, 268, 128, 34, IDC_TEST);
     MakeControl(L"BUTTON", L"匯入", BS_PUSHBUTTON, 152, 268, 128, 34, IDC_IMPORT);
@@ -1984,6 +1990,27 @@ static void HandleCommand(int id, int notify, HWND control) {
             SaveConfig();
         }
         break;
+    case IDC_DELAY_RESET: {
+        g_config.pickDelayMin = 300;
+        g_config.pickDelayMax = 700;
+        g_config.qteFMin = 70;
+        g_config.qteFMax = 300;
+        g_config.qteArrowMin = 130;
+        g_config.qteArrowMax = 320;
+        auto setEdit = [&](int id, int value) {
+            SetWindowTextW(GetDlgItem(hwnd, id),
+                           std::to_wstring(value).c_str());
+        };
+        setEdit(IDC_PICK_MIN, 300);
+        setEdit(IDC_PICK_MAX, 700);
+        setEdit(IDC_QTEF_MIN, 70);
+        setEdit(IDC_QTEF_MAX, 300);
+        setEdit(IDC_QTEA_MIN, 130);
+        setEdit(IDC_QTEA_MAX, 320);
+        SaveConfig();
+        PostLog(L"延遲已重置：選卡 300~700、QTE F 70~300、方向 130~320");
+        return 0;
+    }
     case IDC_TEST:
         g_testRequested = true;
         PostStatus(L"測試辨識中：WGC 抓畫面＋OCR…");
