@@ -48,7 +48,7 @@
 #pragma comment(lib, "windowsapp.lib")
 #endif
 
-static const wchar_t* kVersion = L"1.3.4";
+static const wchar_t* kVersion = L"1.3.5";
 static const UINT WM_APP_LOG = WM_APP + 1;
 static const UINT WM_APP_STATUS = WM_APP + 2;
 static const UINT WM_APP_REFRESH = WM_APP + 3;
@@ -481,7 +481,7 @@ struct DetectedCards {
     int rectX[3]{}, rectY = 0, rectW[3]{}, rectH = 0;
 };
 
-static DetectedCards DetectCards(const Image& img) {
+static DetectedCards DetectCardsMode(const Image& img, int mode) {
     DetectedCards out;
     int W = img.width, H = img.height;
     if (W < 400 || H < 300) return out;
@@ -495,7 +495,11 @@ static DetectedCards DetectCards(const Image& img) {
     auto parchment = [&](int x, int y) {
         const uint8_t* p = &img.pixels[((size_t)y * W + x) * 4];
         int b = p[0], g = p[1], r = p[2];
-        return r > 205 && g > 190 && b > 155 && r - b >= 15 && r - b <= 85;
+        if (mode == 0)  // 羊皮紙嚴格
+            return r > 205 && g > 190 && b > 155 && r - b >= 15 && r - b <= 85;
+        if (mode == 1)  // 羊皮紙寬鬆（小視窗/壓縮畫面）
+            return r > 190 && g > 172 && b > 138 && r - b >= 10 && r - b <= 95;
+        return r > 160 && g > 140 && b > 100 && r >= b - 15;  // 舊亮像素
     };
     int y0 = (int)(H * 0.10), y1 = (int)(H * 0.88);
     std::vector<std::pair<int, int>> segs;
@@ -581,6 +585,21 @@ static DetectedCards DetectCards(const Image& img) {
     }
     out.found = true;
     return out;
+}
+
+// 多策略定位：嚴格羊皮紙 -> 寬鬆羊皮紙 -> 舊亮像素，哪個先找到
+// 三張等寬卡就用哪個，不用靠實機一版一版試門檻。
+static DetectedCards DetectCards(const Image& img) {
+    DetectedCards best;
+    for (int mode = 0; mode < 3; ++mode) {
+        DetectedCards d = DetectCardsMode(img, mode);
+        if (d.found) {
+            d.debugInfo += L"（模式" + std::to_wstring(mode) + L"）";
+            return d;
+        }
+        if (mode == 0) best = d;
+    }
+    return best;
 }
 
 static Recognition RecognizeCards(const Image& client, bool allowFallback = true,
@@ -742,10 +761,11 @@ static Recognition RecognizeCards(const Image& client, bool allowFallback = true
         }
     }
 
-    // 技能圖示補救（OCR 未辨識且圖示分數夠高、領先第二名）
-    if (result.recognized < 3 && g_icons.Count() > 0) {
+    // 技能圖示交叉驗證：三張都比對。圖示夠確定時以圖示為準
+    // （OCR 偶爾空白或誤讀，圖示是固定圖案、穩定得多），
+    // OCR 只負責等級文字。不再只靠 OCR 慢慢矯正。
+    if (detected.found && g_icons.Count() > 0) {
         for (int i = 0; i < 3; ++i) {
-            if (result.cards[i].known) continue;
             IconScore score = detected.found
                 ? g_icons.MatchAt(client, detected.iconCx[i], detected.iconCy[i],
                                   detected.iconScale)
@@ -753,7 +773,8 @@ static Recognition RecognizeCards(const Image& client, bool allowFallback = true
             result.cards[i].iconName = score.name;
             result.cards[i].iconScore = score.score;
             result.cards[i].iconSecond = score.second;
-            if (score.score >= 0.80 && score.score - score.second >= 0.03) {
+            if (score.score >= 0.80 && score.score - score.second >= 0.03 &&
+                (!result.cards[i].known || result.cards[i].name != score.name)) {
                 std::lock_guard<std::mutex> lock(g_matcherMutex);
                 CardMatch rescued = g_matcher.MatchByName(
                     i + 1, score.name, result.cards[i].rawText,
@@ -761,8 +782,8 @@ static Recognition RecognizeCards(const Image& client, bool allowFallback = true
                 rescued.iconName = score.name;
                 rescued.iconScore = score.score;
                 rescued.iconSecond = score.second;
+                if (!result.cards[i].known) ++result.recognized;
                 result.cards[i] = rescued;
-                ++result.recognized;
             }
         }
     }
