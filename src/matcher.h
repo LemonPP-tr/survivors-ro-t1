@@ -384,7 +384,7 @@ public:
         IconScore result;
         if (client.Empty() || icons_.empty()) return result;
         const int baseSizes[] = {24, 26, 28};
-        const int offsets[] = {-2, 0, 2};
+        const int offsets[] = {-4, -2, 0, 2, 4};
         for (const auto& entry : icons_) {
             double best = 0;
             for (int baseSize : baseSizes) {

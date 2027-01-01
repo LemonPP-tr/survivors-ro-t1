@@ -48,7 +48,7 @@
 #pragma comment(lib, "windowsapp.lib")
 #endif
 
-static const wchar_t* kVersion = L"1.3.5";
+static const wchar_t* kVersion = L"1.3.6";
 static const UINT WM_APP_LOG = WM_APP + 1;
 static const UINT WM_APP_STATUS = WM_APP + 2;
 static const UINT WM_APP_REFRESH = WM_APP + 3;
@@ -558,12 +558,14 @@ static DetectedCards DetectCardsMode(const Image& img, int mode) {
     auto median3 = [](int a, int b, int c) {
         return a + b + c - std::min({a, b, c}) - std::max({a, b, c});
     };
-    double top = median3(tops[0], tops[1], tops[2]);
     double bottom = median3(bottoms[0], bottoms[1], bottoms[2]);
-    double ch = bottom - top;
     double avgWidth = (widths[0] + widths[1] + widths[2]) / 3.0;
-    if (ch < avgWidth * 1.2 || ch > avgWidth * 1.7) {
-        out.debugInfo += L"，卡高寬比不合";
+    // 卡頂改由卡底＋已知高寬比推算：小視窗時 Chrome 書籤列也是
+    // 淺色，列投影首列會抓到書籤列（實機 top=72），卡底則可靠。
+    double ch = avgWidth * 1.41;
+    double top = bottom - ch;
+    if (top < 0) {
+        out.debugInfo += L"，卡頂超出畫面";
         return out;
     }
     for (int i = 0; i < 3; ++i) {
