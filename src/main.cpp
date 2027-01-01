@@ -48,7 +48,7 @@
 #pragma comment(lib, "windowsapp.lib")
 #endif
 
-static const wchar_t* kVersion = L"1.3.7";
+static const wchar_t* kVersion = L"1.3.8";
 static const UINT WM_APP_LOG = WM_APP + 1;
 static const UINT WM_APP_STATUS = WM_APP + 2;
 static const UINT WM_APP_REFRESH = WM_APP + 3;
@@ -639,9 +639,24 @@ static Recognition RecognizeCards(const Image& client, bool allowFallback = true
     if (detected.found && g_icons.Count() > 0) {
         IconScore scores[3];
         bool allConfident = true;
+        // 先只比候選池（優先序＋放逐，約 17 張，官方 prioOn 可選池概念），
+        // 不確定才擴大到全部 208 張
+        std::vector<std::wstring> pool;
+        {
+            std::lock_guard<std::mutex> lock(g_matcherMutex);
+            pool = g_matcher.priority;
+            if (!g_matcher.banishName.empty()) pool.push_back(g_matcher.banishName);
+        }
         for (int i = 0; i < 3; ++i) {
-            scores[i] = g_icons.MatchAt(client, detected.iconCx[i],
-                                        detected.iconCy[i], detected.iconScale);
+            scores[i] = g_icons.MatchAtPool(client, detected.iconCx[i],
+                                            detected.iconCy[i],
+                                            detected.iconScale, pool);
+            if (scores[i].score < 0.80 ||
+                scores[i].score - scores[i].second < 0.03) {
+                scores[i] = g_icons.MatchAt(client, detected.iconCx[i],
+                                            detected.iconCy[i],
+                                            detected.iconScale);
+            }
             if (scores[i].score < 0.80 ||
                 scores[i].score - scores[i].second < 0.03)
                 allConfident = false;

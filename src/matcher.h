@@ -379,6 +379,42 @@ public:
                        client.width / 1912.0);
     }
 
+    // 只跟候選池比對（官方 prioOn 的可選池概念：職業技能＋被動，
+    // 約 17 張而非全部 208 張，快且不易誤認）
+    IconScore MatchAtPool(const Image& client, double centerX, double centerY,
+                          double scale,
+                          const std::vector<std::wstring>& pool) const {
+        IconScore result;
+        if (client.Empty() || icons_.empty() || pool.empty()) return result;
+        const int baseSizes[] = {24, 26, 28};
+        const int offsets[] = {-4, -2, 0, 2, 4};
+        for (const auto& entry : icons_) {
+            if (std::find(pool.begin(), pool.end(), entry.name) == pool.end())
+                continue;
+            double best = 0;
+            for (int baseSize : baseSizes) {
+                int size = std::max(10, (int)std::round(baseSize * scale));
+                const Image& resized = ResizedIcon(entry, size);
+                for (int dx : offsets) for (int dy : offsets) {
+                    int x = (int)std::round(centerX - size / 2.0 + dx * scale);
+                    int y = (int)std::round(centerY - size / 2.0 + dy * scale);
+                    if (x < 0 || y < 0 || x + size > client.width ||
+                        y + size > client.height)
+                        continue;
+                    best = std::max(best, ScoreAt(client, resized, x, y));
+                }
+            }
+            if (best > result.score) {
+                result.second = result.score;
+                result.score = best;
+                result.name = entry.name;
+            } else if (best > result.second) {
+                result.second = best;
+            }
+        }
+        return result;
+    }
+
     IconScore MatchAt(const Image& client, double centerX, double centerY,
                       double scale) const {
         IconScore result;
@@ -388,7 +424,7 @@ public:
         for (const auto& entry : icons_) {
             double best = 0;
             for (int baseSize : baseSizes) {
-                int size = std::max(16, (int)std::round(baseSize * scale));
+                int size = std::max(10, (int)std::round(baseSize * scale));
                 const Image& resized = ResizedIcon(entry, size);
                 for (int dx : offsets) for (int dy : offsets) {
                     int x = (int)std::round(centerX - size / 2.0 + dx * scale);

@@ -1,8 +1,8 @@
 #include <windows.h>
 CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "app.manifest"
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 1,3,7,0
- PRODUCTVERSION 1,3,7,0
+ FILEVERSION 1,3,8,0
+ PRODUCTVERSION 1,3,8,0
  FILEFLAGSMASK 0x3fL
  FILEFLAGS 0x0L
  FILEOS 0x40004L
@@ -15,11 +15,11 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "Survivors RO player tool"
             VALUE "FileDescription", "Survivors RO C++ WGC zero-injection auto pick"
-            VALUE "FileVersion", "1.3.7.0"
+            VALUE "FileVersion", "1.3.8.0"
             VALUE "InternalName", "SurvivorsRO-Cpp-WGC"
             VALUE "OriginalFilename", "SurvivorsRO-Cpp-WGC.exe"
             VALUE "ProductName", "Survivors RO C++ WGC"
-            VALUE "ProductVersion", "1.3.7.0"
+            VALUE "ProductVersion", "1.3.8.0"
         END
     END
     BLOCK "VarFileInfo"
