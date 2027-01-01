@@ -48,7 +48,7 @@
 #pragma comment(lib, "windowsapp.lib")
 #endif
 
-static const wchar_t* kVersion = L"1.4.0";
+static const wchar_t* kVersion = L"1.4.1";
 static const UINT WM_APP_LOG = WM_APP + 1;
 static const UINT WM_APP_STATUS = WM_APP + 2;
 static const UINT WM_APP_REFRESH = WM_APP + 3;
@@ -652,7 +652,7 @@ static Recognition RecognizeCards(const Image& client, bool allowFallback = true
                                             detected.iconCy[i],
                                             detected.iconScale, pool);
             if (scores[i].score < 0.80 ||
-                scores[i].score - scores[i].second < 0.03) {
+                scores[i].score - scores[i].second < 0.015) {
                 scores[i] = g_icons.MatchAt(client, detected.iconCx[i],
                                             detected.iconCy[i],
                                             detected.iconScale);
