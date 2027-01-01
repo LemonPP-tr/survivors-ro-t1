@@ -383,7 +383,7 @@ public:
                       double scale) const {
         IconScore result;
         if (client.Empty() || icons_.empty()) return result;
-        const int baseSizes[] = {28, 32};
+        const int baseSizes[] = {24, 26, 28};
         const int offsets[] = {-2, 0, 2};
         for (const auto& entry : icons_) {
             double best = 0;
@@ -423,12 +423,10 @@ private:
         for (int y = 0; y < icon.height; ++y) {
             for (int x = 0; x < icon.width; ++x) {
                 const uint8_t* s = icon.Px(x, y);       // BGRA
-                double alpha = s[3] / 255.0;
-                double b = s[0] * alpha + 85 * (1 - alpha);
-                double g = s[1] * alpha + 45 * (1 - alpha);
-                double r = s[2] * alpha + 35 * (1 - alpha);
+                if (s[3] < 128) continue;  // 只比圖示本體，背景圓框不算
                 const uint8_t* a = client.Px(startX + x, startY + y);
-                diff += std::abs(a[2] - r) + std::abs(a[1] - g) + std::abs(a[0] - b);
+                diff += std::abs(a[2] - s[2]) + std::abs(a[1] - s[1]) +
+                        std::abs(a[0] - s[0]);
                 ++count;
             }
         }

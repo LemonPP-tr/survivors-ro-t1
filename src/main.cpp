@@ -48,7 +48,7 @@
 #pragma comment(lib, "windowsapp.lib")
 #endif
 
-static const wchar_t* kVersion = L"1.3.2";
+static const wchar_t* kVersion = L"1.3.3";
 static const UINT WM_APP_LOG = WM_APP + 1;
 static const UINT WM_APP_STATUS = WM_APP + 2;
 static const UINT WM_APP_REFRESH = WM_APP + 3;
@@ -543,9 +543,9 @@ static DetectedCards DetectCards(const Image& img) {
                        cw * 0.64 / W, ch * 0.15 / H};
         out.level[i] = {(x0 + cw * 0.20) / W, (top + ch * 0.66) / H,
                         cw * 0.62 / W, ch * 0.11 / H};
-        out.iconCx[i] = x0 + cw * 0.13;
-        out.iconCy[i] = top + ch * 0.107;
-        out.iconScale = cw / 320.0;
+        out.iconCx[i] = x0 + cw * 0.088;
+        out.iconCy[i] = top + ch * 0.093;
+        out.iconScale = cw / 318.0;
         if (i) out.describe += L" ";
         out.describe += L"卡" + std::to_wstring(i + 1) + L"(" +
                         std::to_wstring(x0) + L"," + std::to_wstring((int)top) +
@@ -718,7 +718,7 @@ static Recognition RecognizeCards(const Image& client, bool allowFallback = true
             result.cards[i].iconName = score.name;
             result.cards[i].iconScore = score.score;
             result.cards[i].iconSecond = score.second;
-            if (score.score >= 0.90 && score.score - score.second >= 0.03) {
+            if (score.score >= 0.80 && score.score - score.second >= 0.03) {
                 std::lock_guard<std::mutex> lock(g_matcherMutex);
                 CardMatch rescued = g_matcher.MatchByName(
                     i + 1, score.name, result.cards[i].rawText,

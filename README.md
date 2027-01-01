@@ -1,4 +1,4 @@
-# Survivors RO C++ + WGC 零注入版 v1.3.2
+# Survivors RO C++ + WGC 零注入版 v1.3.3
 
 把 `survivorsro-dps-plugin v1.006` 中能零注入做的部分，改寫成原生 C++ 程式，
 擷取改用 **Windows Graphics Capture（WGC）**，不再用 PrintWindow / CopyFromScreen，
@@ -25,7 +25,7 @@ OCR 改原生呼叫 Windows 內建 OCR，不再需要 PowerShell 輔助腳本。
 - Windows 10 擷取時視窗會有黃色邊框（系統行為）；Windows 11 程式會自動關閉邊框。
 - 送鍵瞬間仍需把遊戲切到前景（SendInput 只送給前景視窗），送完可自動切回原視窗。
 
-## v1.3.2 介面整理
+## v1.3.3 介面整理
 
 - 技能分類標籤：職業技能／通用技能／進階技能（測試）；進階技能移到測試區，
   專注、吸血標通用技能（仍在測試區）。
