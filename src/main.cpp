@@ -48,7 +48,7 @@
 #pragma comment(lib, "windowsapp.lib")
 #endif
 
-static const wchar_t* kVersion = L"1.3.1";
+static const wchar_t* kVersion = L"1.3.2";
 static const UINT WM_APP_LOG = WM_APP + 1;
 static const UINT WM_APP_STATUS = WM_APP + 2;
 static const UINT WM_APP_REFRESH = WM_APP + 3;
@@ -597,18 +597,33 @@ static Recognition RecognizeCards(const Image& client, bool allowFallback = true
         }
     }
 
-    // 卡名認不出時：二值化前處理再 OCR 一次
+    // 卡名認不出時：多種前處理/倍率依序重試 OCR（2027-01-01 實機：
+    // 力量/體力卡名裁切圖清晰但 2 倍 OCR 回空白，光獵正常）
     for (int i = 0; i < 3; ++i) {
         if (result.cards[i].known) continue;
         Image crop = CropRegion(client, nameRegions[i]);
-        std::wstring retry = g_ocr.Recognize(PreprocessForOcr(crop), 2).text;
-        if (retry.empty() || retry == rawNames[i]) continue;
-        std::lock_guard<std::mutex> lock(g_matcherMutex);
-        CardMatch m = g_matcher.Match(i + 1, retry, rawLevels[i]);
-        if (m.known) {
-            result.cards[i] = m;
-            ++result.recognized;
-            rawNames[i] = retry;
+        // 緊裁卡名帶（去掉上下邊框裝飾）
+        int tightY = crop.height / 4;
+        Image tight = CropImage(crop, 0, tightY, crop.width,
+                                std::max(1, crop.height - tightY * 2));
+        const Image* tries[] = {&crop, &tight};
+        bool fixed = false;
+        for (int t = 0; t < 2 && !fixed; ++t) {
+            for (int mode = 0; mode < 3 && !fixed; ++mode) {
+                std::wstring retry;
+                if (mode == 0) retry = g_ocr.Recognize(PreprocessForOcr(*tries[t]), 2).text;
+                else if (mode == 1) retry = g_ocr.Recognize(*tries[t], 3).text;
+                else retry = g_ocr.Recognize(PreprocessForOcr(*tries[t]), 3).text;
+                if (retry.empty() || retry == rawNames[i]) continue;
+                std::lock_guard<std::mutex> lock(g_matcherMutex);
+                CardMatch m = g_matcher.Match(i + 1, retry, rawLevels[i]);
+                if (m.known) {
+                    result.cards[i] = m;
+                    ++result.recognized;
+                    rawNames[i] = retry;
+                    fixed = true;
+                }
+            }
         }
     }
 
@@ -667,8 +682,8 @@ static Recognition RecognizeCards(const Image& client, bool allowFallback = true
         return result;
     }
 
-    // 全畫面 OCR 文字位置自適應補救（區域對不準時；已定位卡片時跳過省時間）
-    if (!detected.found && result.recognized < 3) {
+    // 全畫面 OCR 文字位置自適應補救（認不滿 3 張才跑，含已定位卡片時）
+    if (result.recognized < 3) {
         OcrOutput full = g_ocr.Recognize(client, 1);
         if (full.ok) {
             CardMatch slots[3];
