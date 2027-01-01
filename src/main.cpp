@@ -48,7 +48,7 @@
 #pragma comment(lib, "windowsapp.lib")
 #endif
 
-static const wchar_t* kVersion = L"1.3.3";
+static const wchar_t* kVersion = L"1.3.4";
 static const UINT WM_APP_LOG = WM_APP + 1;
 static const UINT WM_APP_STATUS = WM_APP + 2;
 static const UINT WM_APP_REFRESH = WM_APP + 3;
@@ -440,6 +440,9 @@ struct Recognition {
     bool cardLike = false;
     bool quickEmpty = false; // 快速通道未定位卡片、未跑備援確認
     std::wstring detectedCards;
+    std::wstring detectDebug;
+    int rectX[3]{}, rectY = 0, rectW[3]{}, rectH = 0;
+    Region nameRegions[3];
 };
 
 static std::wstring FormatSequence(const Recognition& r) {
@@ -474,6 +477,8 @@ struct DetectedCards {
     Region level[3];
     double iconCx[3]{}, iconCy[3]{}, iconScale = 1.0;
     std::wstring describe;
+    std::wstring debugInfo;  // 找不到時的原因（測試辨識顯示）
+    int rectX[3]{}, rectY = 0, rectW[3]{}, rectH = 0;
 };
 
 static DetectedCards DetectCards(const Image& img) {
@@ -485,12 +490,19 @@ static DetectedCards DetectCards(const Image& img) {
         int b = p[0], g = p[1], r = p[2];
         return r > 160 && g > 140 && b > 100 && r >= b - 15;
     };
+    // 羊皮紙色（卡面）：比沙地/亮背景更白更淡，欄投影用這個才不會
+    // 在亮背景地圖把整片畫面連成一段（小視窗實機問題）
+    auto parchment = [&](int x, int y) {
+        const uint8_t* p = &img.pixels[((size_t)y * W + x) * 4];
+        int b = p[0], g = p[1], r = p[2];
+        return r > 205 && g > 190 && b > 155 && r - b >= 15 && r - b <= 85;
+    };
     int y0 = (int)(H * 0.10), y1 = (int)(H * 0.88);
     std::vector<std::pair<int, int>> segs;
     int start = -1;
     for (int x = 0; x < W; ++x) {
         int count = 0;
-        for (int y = y0; y < y1; y += 2) if (bright(x, y)) ++count;
+        for (int y = y0; y < y1; y += 2) if (parchment(x, y)) ++count;
         double frac = count / std::max(1.0, (y1 - y0) / 2.0);
         if (frac > 0.10 && start < 0) start = x;
         if ((frac <= 0.10 || x == W - 1) && start >= 0) {
@@ -504,15 +516,25 @@ static DetectedCards DetectCards(const Image& img) {
             merged.back().second = sg.second;
         else merged.push_back(sg);
     }
+    out.debugInfo = L"羊皮紙色區塊 " + std::to_wstring(merged.size()) + L" 段";
+    for (auto& sg : merged)
+        out.debugInfo += L" [" + std::to_wstring(sg.first) + L"-" +
+                         std::to_wstring(sg.second) + L"]";
     if (merged.size() != 3) return out;
     int widths[3];
     for (int i = 0; i < 3; ++i) {
         widths[i] = merged[i].second - merged[i].first;
-        if (widths[i] < W * 0.08 || widths[i] > W * 0.25) return out;
+        if (widths[i] < W * 0.08 || widths[i] > W * 0.25) {
+            out.debugInfo += L"，卡寬比例不合";
+            return out;
+        }
     }
     int wMin = std::min({widths[0], widths[1], widths[2]});
     int wMax = std::max({widths[0], widths[1], widths[2]});
-    if (wMax > wMin * 1.3) return out;
+    if (wMax > wMin * 1.3) {
+        out.debugInfo += L"，三段寬度差太多";
+        return out;
+    }
     // 每張卡找亮像素列投影 >0.5 的首/末列（卡頂/卡底），取三張中位數
     // （標題文字會污染中間卡的卡頂、進度條會污染卡底，中位數可排除）
     int tops[3], bottoms[3];
@@ -536,7 +558,10 @@ static DetectedCards DetectCards(const Image& img) {
     double bottom = median3(bottoms[0], bottoms[1], bottoms[2]);
     double ch = bottom - top;
     double avgWidth = (widths[0] + widths[1] + widths[2]) / 3.0;
-    if (ch < avgWidth * 1.2 || ch > avgWidth * 1.7) return out;
+    if (ch < avgWidth * 1.2 || ch > avgWidth * 1.7) {
+        out.debugInfo += L"，卡高寬比不合";
+        return out;
+    }
     for (int i = 0; i < 3; ++i) {
         int x0 = merged[i].first, cw = widths[i];
         out.name[i] = {(x0 + cw * 0.18) / W, (top + ch * 0.02) / H,
@@ -546,6 +571,8 @@ static DetectedCards DetectCards(const Image& img) {
         out.iconCx[i] = x0 + cw * 0.088;
         out.iconCy[i] = top + ch * 0.093;
         out.iconScale = cw / 318.0;
+        out.rectX[i] = x0; out.rectW[i] = cw;
+        out.rectY = (int)top; out.rectH = (int)ch;
         if (i) out.describe += L" ";
         out.describe += L"卡" + std::to_wstring(i + 1) + L"(" +
                         std::to_wstring(x0) + L"," + std::to_wstring((int)top) +
@@ -562,12 +589,19 @@ static Recognition RecognizeCards(const Image& client, bool allowFallback = true
     Region nameRegions[3], levelRegions[3];
     AdaptiveRegions(client.width, client.height, nameRegions, levelRegions);
     DetectedCards detected = DetectCards(client);
+    result.detectDebug = detected.debugInfo;
     if (detected.found) {
         for (int i = 0; i < 3; ++i) {
             nameRegions[i] = detected.name[i];
             levelRegions[i] = detected.level[i];
         }
         result.detectedCards = detected.describe;
+        result.rectY = detected.rectY;
+        result.rectH = detected.rectH;
+        for (int i = 0; i < 3; ++i) {
+            result.rectX[i] = detected.rectX[i];
+            result.rectW[i] = detected.rectW[i];
+        }
     } else if (!allowFallback) {
         // 快速通道：未定位到三張卡就直接返回，不做任何 OCR。
         // 這不代表已確認非選卡畫面（DetectCards 可能失敗），
@@ -576,6 +610,7 @@ static Recognition RecognizeCards(const Image& client, bool allowFallback = true
         return result;
     }
 
+    for (int i = 0; i < 3; ++i) result.nameRegions[i] = nameRegions[i];
     std::wstring rawNames[3], rawLevels[3];
     for (int i = 0; i < 3; ++i)
         rawNames[i] = OcrRegionCached(client, nameRegions[i], false, useCache);
@@ -1259,6 +1294,45 @@ static void WorkerLoop() {
                     if (SavePng(client, base + L".png"))
                         WriteFileUtf8(base + L".txt",
                                       WideToUtf8(FormatSequence(result) + L"\r\n"));
+                    // 標註版：紅框=偵測到的卡片，綠框=卡名 OCR 區域，
+                    // 一眼看出抓到哪裡、框對不對
+                    Image annotated = client;
+                    auto drawRect = [&](int x, int y, int w, int h,
+                                        uint8_t r, uint8_t g, uint8_t b) {
+                        for (int t = 0; t < 3; ++t) {
+                            for (int i = 0; i < w; ++i) {
+                                for (int yy : {y + t, y + h - 1 - t}) {
+                                    if (x + i < 0 || x + i >= annotated.width ||
+                                        yy < 0 || yy >= annotated.height) continue;
+                                    uint8_t* px = annotated.Px(x + i, yy);
+                                    px[0] = b; px[1] = g; px[2] = r; px[3] = 255;
+                                }
+                            }
+                            for (int i = 0; i < h; ++i) {
+                                for (int xx : {x + t, x + w - 1 - t}) {
+                                    if (xx < 0 || xx >= annotated.width ||
+                                        y + i < 0 || y + i >= annotated.height) continue;
+                                    uint8_t* px = annotated.Px(xx, y + i);
+                                    px[0] = b; px[1] = g; px[2] = r; px[3] = 255;
+                                }
+                            }
+                        }
+                    };
+                    for (int i = 0; i < 3; ++i) {
+                        if (result.rectW[i] > 0)
+                            drawRect(result.rectX[i], result.rectY,
+                                     result.rectW[i], result.rectH, 255, 0, 0);
+                        Region nr = result.nameRegions[i];
+                        drawRect((int)(nr.rx * client.width),
+                                 (int)(nr.ry * client.height),
+                                 (int)(nr.rw * client.width),
+                                 (int)(nr.rh * client.height), 0, 255, 0);
+                    }
+                    SavePng(annotated, base + L"-annotated.png");
+                    PostLog(L"測試辨識診斷：" + result.detectDebug +
+                            L"；標註圖 samples\\" +
+                            base.substr(base.find_last_of(L'\\') + 1) +
+                            L"-annotated.png（紅=卡片，綠=卡名區）");
                 }
                 if (!result.cardLike) {
                     PostLog(L"測試辨識：目前抓到的「" + WindowTitle(game) +
