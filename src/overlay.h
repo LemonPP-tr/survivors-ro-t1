@@ -72,29 +72,7 @@ public:
         SetBkMode(mem, TRANSPARENT);
 
         // MVP 血條：時間膠囊下方置中（同插件位置概念，本地繪製）
-        if (st.mvpRatio >= 0) {
-            int barW = (int)(w * 0.18), barH = 8;
-            int barX = (w - barW) / 2, barY = (int)(h * 0.175);
-            fillRect(barX - 2, barY - 2, barW + 4, barH + 4, 0, 0, 0, 160);
-            fillRect(barX, barY, barW, barH, 60, 10, 10, 220);
-            fillRect(barX, barY, (int)(barW * st.mvpRatio), barH, 229, 72, 77, 255);
-            wchar_t text[64];
-            swprintf_s(text, L"MVP %.1f%%", st.mvpRatio * 100.0);
-            SetTextColor(mem, RGB(255, 143, 163));
-            TextOutW(mem, barX + barW + 8, barY - 5, text, (int)wcslen(text));
-        }
         // 葡萄標記：小地圖橘色點外加圈
-        if (st.grapeX >= 0) {
-            int cx = st.grapeX, cy = st.grapeY, radius = 16;
-            for (int t = 0; t < 360; ++t) {
-                double rad = t * 3.14159265 / 180.0;
-                for (int rr = radius - 1; rr <= radius + 1; ++rr)
-                    px(cx + (int)(rr * cos(rad)), cy + (int)(rr * sin(rad)),
-                       255, 165, 0, 255);
-            }
-            SetTextColor(mem, RGB(255, 165, 0));
-            TextOutW(mem, cx + radius + 4, cy - 8, L"葡萄", 2);
-        }
         if (!st.label.empty()) {
             SetTextColor(mem, RGB(255, 215, 94));
             TextOutW(mem, 12, h - 28, st.label.c_str(), (int)st.label.size());

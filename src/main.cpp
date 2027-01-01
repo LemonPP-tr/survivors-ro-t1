@@ -48,7 +48,7 @@
 #pragma comment(lib, "windowsapp.lib")
 #endif
 
-static const wchar_t* kVersion = L"1.4.1";
+static const wchar_t* kVersion = L"1.4.2";
 static const UINT WM_APP_LOG = WM_APP + 1;
 static const UINT WM_APP_STATUS = WM_APP + 2;
 static const UINT WM_APP_REFRESH = WM_APP + 3;
@@ -61,12 +61,13 @@ enum ControlId {
     IDC_DEBUG, IDC_PRIORITY_LIST, IDC_TEST_LIST, IDC_UP, IDC_DOWN, IDC_SET_BANISH, IDC_OVERLAY,
     IDC_DELETE, IDC_RESTORE, IDC_LOG, IDC_WINDOW, IDC_WINDOW_REFRESH,
     IDC_PICK_MIN, IDC_PICK_MAX, IDC_QTEF_MIN, IDC_QTEF_MAX, IDC_DELAY_RESET, IDC_PRIORITY_RESET,
-    IDC_QTEA_MIN, IDC_QTEA_MAX
+    IDC_QTEA_MIN, IDC_QTEA_MAX, IDC_FILL_MIN, IDC_FILL_MAX,
+    IDC_REROLL_MIN, IDC_REROLL_MAX, IDC_REROLL_COUNT
 };
 
 struct Config {
     std::wstring profession = L"服事";
-    std::atomic<bool> qteEnabled{true};
+    std::atomic<bool> qteEnabled{false};
     std::atomic<bool> switchBack{true};
     std::atomic<bool> moveMouse{false};
     std::atomic<bool> overlayEnabled{true};
@@ -77,7 +78,7 @@ struct Config {
     bool fillEnabled = true;
     int fillRankMin = 1, fillRankMax = 10;
     int rerollRankMin = 11, rerollRankMax = 20, rerollCount = 3;
-    int pickDelayMin = 300, pickDelayMax = 700;
+    int pickDelayMin = 500, pickDelayMax = 1000;
     int qteFMin = 70, qteFMax = 300;
     int qteArrowMin = 130, qteArrowMax = 320;
     bool specialFeastFire = true;
@@ -148,7 +149,7 @@ static void LoadConfig() {
             try { return std::stoi(value); } catch (...) { return fallback; }
         };
         if (key == L"profession") g_config.profession = value;
-        else if (key == L"qte") g_config.qteEnabled = toInt(1) != 0;
+        else if (key == L"qte") g_config.qteEnabled = toInt(0) != 0;
         else if (key == L"switchBack") g_config.switchBack = toInt(1) != 0;
         else if (key == L"moveMouse") g_config.moveMouse = toInt(0) != 0;
         else if (key == L"overlay") g_config.overlayEnabled = toInt(1) != 0;
@@ -162,17 +163,17 @@ static void LoadConfig() {
         else if (key == L"rerollRankMin") g_config.rerollRankMin = toInt(11);
         else if (key == L"rerollRankMax") g_config.rerollRankMax = toInt(20);
         else if (key == L"rerollCount") g_config.rerollCount = toInt(3);
-        else if (key == L"pickDelayMin") g_config.pickDelayMin = toInt(300);
-        else if (key == L"pickDelayMax") g_config.pickDelayMax = toInt(700);
+        else if (key == L"pickDelayMin") g_config.pickDelayMin = toInt(500);
+        else if (key == L"pickDelayMax") g_config.pickDelayMax = toInt(1000);
         else if (key == L"qteFMin") g_config.qteFMin = std::max(0, toInt(70));
         else if (key == L"qteFMax") g_config.qteFMax = std::max(0, toInt(300));
         else if (key == L"qteArrowMin") g_config.qteArrowMin = std::max(0, toInt(130));
         else if (key == L"qteArrowMax") g_config.qteArrowMax = std::max(0, toInt(320));
         else if (key == L"specialFeastFire") g_config.specialFeastFire = toInt(1) != 0;
     }
-    if (g_config.pickDelayMin == 700 && g_config.pickDelayMax == 1800) {
-        g_config.pickDelayMin = 300;
-        g_config.pickDelayMax = 700;
+    if (g_config.pickDelayMin == 300 && g_config.pickDelayMax == 700) {
+        g_config.pickDelayMin = 500;
+        g_config.pickDelayMax = 1000;
         SaveConfig();
     }
 }
@@ -1064,63 +1065,12 @@ static OverlayState g_overlayState;
 static std::mutex g_overlayMutex;
 static HWND g_overlayGame = nullptr;
 
-static double DetectMvpRatio(const Image& img) {
-    int W = img.width, H = img.height;
-    double bestRatio = -1;
-    int bestLen = 0;
-    for (int y = (int)(H * 0.08); y < H * 0.50; y += 2) {
-        int start = -1;
-        for (int x = (int)(W * 0.20); x < W * 0.80; ++x) {
-            const uint8_t* p = &img.pixels[((size_t)y * W + x) * 4];
-            bool red = p[2] > 150 && p[1] < 90 && p[0] < 90 && p[2] > p[1] + 60;
-            if (red && start < 0) start = x;
-            if ((!red || x == (int)(W * 0.80) - 1) && start >= 0) {
-                int len = x - start;
-                if (len > 120 && len > bestLen) {
-                    // 往右延伸暗色底槽估總長
-                    int end = x;
-                    while (end < W * 0.85) {
-                        const uint8_t* q = &img.pixels[((size_t)y * W + end) * 4];
-                        if ((int)q[0] + q[1] + q[2] > 200) break;
-                        ++end;
-                    }
-                    int total = std::max(len, end - start);
-                    bestLen = len;
-                    bestRatio = std::min(1.0, (double)len / total);
-                }
-                start = -1;
-            }
-        }
-    }
-    return bestRatio;
-}
-
-static bool DetectGrape(const Image& img, int& outX, int& outY) {
-    int W = img.width, H = img.height;
-    int x0 = (int)(W * 0.885), y0 = (int)(H * 0.10), y1 = (int)(H * 0.33);
-    long sumX = 0, sumY = 0, count = 0;
-    for (int y = y0; y < y1; ++y)
-        for (int x = x0; x < W; ++x) {
-            const uint8_t* p = &img.pixels[((size_t)y * W + x) * 4];
-            if (p[2] > 200 && p[1] > 90 && p[1] < 185 && p[0] < 95) {
-                sumX += x; sumY += y; ++count;
-            }
-        }
-    if (count < 10) return false;
-    outX = (int)(sumX / count);
-    outY = (int)(sumY / count);
-    return true;
-}
-
 static void UpdateOverlayState(HWND game, const Image& client) {
     OverlayState st;
     st.visible = g_config.overlayEnabled && g_enabled &&
                  GetForegroundWindow() == game;
     RECT bounds{};
     if (GetClientBounds(game, bounds)) st.clientScreen = bounds;
-    st.mvpRatio = DetectMvpRatio(client);
-    int gx = -1, gy = -1;
-    if (DetectGrape(client, gx, gy)) { st.grapeX = gx; st.grapeY = gy; }
     st.label = g_config.profession + L"｜放逐 " +
                std::to_wstring(g_config.banishLeft.load()) + L"｜重骰 " +
                std::to_wstring(g_config.rerollLeft.load());
@@ -1788,7 +1738,7 @@ static void RefreshWindowList() {
 }
 
 static void BuildUi() {
-    MakeControl(L"STATIC", L"技能篩選＋自動 QTE（C++ / WGC 零注入）",
+    MakeControl(L"STATIC", L"Survivors RO 技能篩選（C++ / WGC 零注入）",
                 SS_LEFT, 16, 12, 420, 24, -1);
     MakeControl(L"STATIC", L"職業", SS_LEFT, 16, 50, 40, 22, -1);
     g_professionCombo = MakeControl(L"COMBOBOX", L"",
@@ -1815,7 +1765,7 @@ static void BuildUi() {
     g_statusLabel = MakeControl(L"STATIC", L"目前狀態：尚未開始",
                                 SS_LEFT | WS_BORDER, 16, 128, 528, 36, IDC_STATUS);
 
-    HWND qte = MakeControl(L"BUTTON", L"自動 QTE（F／方向鍵）",
+    HWND qte = MakeControl(L"BUTTON", L"自動 QTE（測試）",
                            BS_AUTOCHECKBOX, 16, 172, 180, 22, IDC_QTE);
     SendMessageW(qte, BM_SETCHECK, g_config.qteEnabled ? BST_CHECKED : BST_UNCHECKED, 0);
     HWND switchBack = MakeControl(L"BUTTON", L"送鍵後切回原視窗",
@@ -1861,32 +1811,51 @@ static void BuildUi() {
     MakeControl(L"EDIT", std::to_wstring(g_config.qteArrowMax).c_str(),
                 WS_BORDER | ES_NUMBER, 460, 236, 38, 24, IDC_QTEA_MAX);
 
-    MakeControl(L"BUTTON", L"測試辨識（不按鍵）", BS_PUSHBUTTON, 16, 268, 128, 34, IDC_TEST);
-    MakeControl(L"BUTTON", L"匯入", BS_PUSHBUTTON, 152, 268, 128, 34, IDC_IMPORT);
-    MakeControl(L"BUTTON", L"匯出", BS_PUSHBUTTON, 288, 268, 128, 34,
-                IDC_EDIT_PRIORITY);
-    MakeControl(L"BUTTON", L"匯出 DEBUG ZIP", BS_PUSHBUTTON, 424, 268, 120, 34, IDC_DEBUG);
+    // 選技規則（填寫名次範圍，改完即時保存）
+    MakeControl(L"STATIC", L"規則", SS_LEFT, 16, 270, 36, 22, -1);
+    MakeControl(L"STATIC", L"填滿", SS_LEFT, 54, 270, 30, 22, -1);
+    MakeControl(L"EDIT", std::to_wstring(g_config.fillRankMin).c_str(),
+                WS_BORDER | ES_NUMBER, 86, 268, 34, 24, IDC_FILL_MIN);
+    MakeControl(L"STATIC", L"~", SS_LEFT, 122, 270, 10, 22, -1);
+    MakeControl(L"EDIT", std::to_wstring(g_config.fillRankMax).c_str(),
+                WS_BORDER | ES_NUMBER, 134, 268, 34, 24, IDC_FILL_MAX);
+    MakeControl(L"STATIC", L"重骰", SS_LEFT, 184, 270, 30, 22, -1);
+    MakeControl(L"EDIT", std::to_wstring(g_config.rerollRankMin).c_str(),
+                WS_BORDER | ES_NUMBER, 216, 268, 34, 24, IDC_REROLL_MIN);
+    MakeControl(L"STATIC", L"~", SS_LEFT, 252, 270, 10, 22, -1);
+    MakeControl(L"EDIT", std::to_wstring(g_config.rerollRankMax).c_str(),
+                WS_BORDER | ES_NUMBER, 264, 268, 34, 24, IDC_REROLL_MAX);
+    MakeControl(L"STATIC", L"名內有", SS_LEFT, 306, 270, 44, 22, -1);
+    MakeControl(L"EDIT", std::to_wstring(g_config.rerollCount).c_str(),
+                WS_BORDER | ES_NUMBER, 352, 268, 34, 24, IDC_REROLL_COUNT);
+    MakeControl(L"STATIC", L"張就重骰", SS_LEFT, 390, 270, 70, 22, -1);
 
-    MakeControl(L"STATIC", L"職業技能排序（可直接拖拉調整）", SS_LEFT, 16, 314, 320, 22, -1);
-    MakeControl(L"BUTTON", L"重置", BS_PUSHBUTTON, 372, 310, 44, 26,
+    MakeControl(L"BUTTON", L"測試辨識（不按鍵）", BS_PUSHBUTTON, 16, 304, 128, 34, IDC_TEST);
+    MakeControl(L"BUTTON", L"匯入", BS_PUSHBUTTON, 152, 304, 128, 34, IDC_IMPORT);
+    MakeControl(L"BUTTON", L"匯出", BS_PUSHBUTTON, 288, 304, 128, 34,
+                IDC_EDIT_PRIORITY);
+    MakeControl(L"BUTTON", L"匯出 DEBUG ZIP", BS_PUSHBUTTON, 424, 304, 120, 34, IDC_DEBUG);
+
+    MakeControl(L"STATIC", L"職業技能排序（可直接拖拉調整）", SS_LEFT, 16, 350, 320, 22, -1);
+    MakeControl(L"BUTTON", L"重置", BS_PUSHBUTTON, 372, 346, 44, 26,
                 IDC_PRIORITY_RESET);
-    MakeControl(L"STATIC", L"測試區", SS_LEFT, 424, 314, 120, 22, -1);
+    MakeControl(L"STATIC", L"測試區", SS_LEFT, 424, 350, 120, 22, -1);
     g_priorityList = MakeControl(L"LISTBOX", L"",
-        WS_BORDER | WS_VSCROLL | LBS_NOTIFY, 16, 338, 392, 260, IDC_PRIORITY_LIST);
+        WS_BORDER | WS_VSCROLL | LBS_NOTIFY, 16, 374, 392, 244, IDC_PRIORITY_LIST);
     g_testList = MakeControl(L"LISTBOX", L"",
-        WS_BORDER | WS_VSCROLL | LBS_NOTIFY, 424, 338, 120, 260, IDC_TEST_LIST);
+        WS_BORDER | WS_VSCROLL | LBS_NOTIFY, 424, 374, 120, 244, IDC_TEST_LIST);
     g_listProc = reinterpret_cast<WNDPROC>(SetWindowLongPtrW(
         g_priorityList, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(PriorityListProc)));
 
-    MakeControl(L"BUTTON", L"上移", BS_PUSHBUTTON, 16, 606, 64, 30, IDC_UP);
-    MakeControl(L"BUTTON", L"下移", BS_PUSHBUTTON, 88, 606, 64, 30, IDC_DOWN);
-    MakeControl(L"BUTTON", L"設為放逐", BS_PUSHBUTTON, 160, 606, 88, 30, IDC_SET_BANISH);
-    MakeControl(L"BUTTON", L"刪除→測試區", BS_PUSHBUTTON, 256, 606, 104, 30, IDC_DELETE);
-    MakeControl(L"BUTTON", L"移回排序", BS_PUSHBUTTON, 424, 606, 120, 30, IDC_RESTORE);
+    MakeControl(L"BUTTON", L"上移", BS_PUSHBUTTON, 16, 626, 64, 30, IDC_UP);
+    MakeControl(L"BUTTON", L"下移", BS_PUSHBUTTON, 88, 626, 64, 30, IDC_DOWN);
+    MakeControl(L"BUTTON", L"設為放逐", BS_PUSHBUTTON, 160, 626, 88, 30, IDC_SET_BANISH);
+    MakeControl(L"BUTTON", L"刪除→測試區", BS_PUSHBUTTON, 256, 626, 104, 30, IDC_DELETE);
+    MakeControl(L"BUTTON", L"移回排序", BS_PUSHBUTTON, 424, 626, 120, 30, IDC_RESTORE);
 
     g_logBox = MakeControl(L"EDIT", L"",
         WS_BORDER | WS_VSCROLL | ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL,
-        16, 648, 528, 132, IDC_LOG);
+        16, 664, 528, 132, IDC_LOG);
 }
 
 static void AddTray() {
@@ -1971,6 +1940,11 @@ static void HandleCommand(int id, int notify, HWND control) {
     case IDC_QTEF_MAX:
     case IDC_QTEA_MIN:
     case IDC_QTEA_MAX:
+    case IDC_FILL_MIN:
+    case IDC_FILL_MAX:
+    case IDC_REROLL_MIN:
+    case IDC_REROLL_MAX:
+    case IDC_REROLL_COUNT:
         if (notify == EN_CHANGE && !g_loadingUi) {
             wchar_t buf[32]{};
             GetWindowTextW(control, buf, 32);
@@ -1983,12 +1957,17 @@ static void HandleCommand(int id, int notify, HWND control) {
             else if (id == IDC_QTEF_MAX) g_config.qteFMax = value;
             else if (id == IDC_QTEA_MIN) g_config.qteArrowMin = value;
             else if (id == IDC_QTEA_MAX) g_config.qteArrowMax = value;
+            else if (id == IDC_FILL_MIN) g_config.fillRankMin = value;
+            else if (id == IDC_FILL_MAX) g_config.fillRankMax = value;
+            else if (id == IDC_REROLL_MIN) g_config.rerollRankMin = value;
+            else if (id == IDC_REROLL_MAX) g_config.rerollRankMax = value;
+            else if (id == IDC_REROLL_COUNT) g_config.rerollCount = value;
             SaveConfig();
         }
         break;
     case IDC_DELAY_RESET: {
-        g_config.pickDelayMin = 300;
-        g_config.pickDelayMax = 700;
+        g_config.pickDelayMin = 500;
+        g_config.pickDelayMax = 1000;
         g_config.qteFMin = 70;
         g_config.qteFMax = 300;
         g_config.qteArrowMin = 130;
@@ -1997,14 +1976,14 @@ static void HandleCommand(int id, int notify, HWND control) {
             SetWindowTextW(GetDlgItem(g_hwnd, id),
                            std::to_wstring(value).c_str());
         };
-        setEdit(IDC_PICK_MIN, 300);
-        setEdit(IDC_PICK_MAX, 700);
+        setEdit(IDC_PICK_MIN, 500);
+        setEdit(IDC_PICK_MAX, 1000);
         setEdit(IDC_QTEF_MIN, 70);
         setEdit(IDC_QTEF_MAX, 300);
         setEdit(IDC_QTEA_MIN, 130);
         setEdit(IDC_QTEA_MAX, 320);
         SaveConfig();
-        PostLog(L"延遲已重置：選卡 300~700、QTE F 70~300、方向 130~320");
+        PostLog(L"延遲已重置：選卡 500~1000、QTE F 70~300、方向 130~320");
         break;
     }
     case IDC_PRIORITY_RESET: {
