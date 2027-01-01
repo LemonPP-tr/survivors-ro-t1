@@ -48,7 +48,7 @@
 #pragma comment(lib, "windowsapp.lib")
 #endif
 
-static const wchar_t* kVersion = L"1.3.8";
+static const wchar_t* kVersion = L"1.3.9";
 static const UINT WM_APP_LOG = WM_APP + 1;
 static const UINT WM_APP_STATUS = WM_APP + 2;
 static const UINT WM_APP_REFRESH = WM_APP + 3;
@@ -1547,6 +1547,7 @@ static void AppendLogUi(const std::wstring& text) {
     SendMessageW(g_logBox, EM_SETSEL, (WPARAM)-1, (LPARAM)-1);
     SendMessageW(g_logBox, EM_REPLACESEL, FALSE, reinterpret_cast<LPARAM>(line.c_str()));
     SendMessageW(g_logBox, EM_SCROLLCARET, 0, 0);
+    InvalidateRect(g_logBox, nullptr, TRUE);
 }
 
 static void SetEnabledUi(bool enabled) {
@@ -2154,6 +2155,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
     case WM_CTLCOLORLISTBOX: {
         HDC dc = reinterpret_cast<HDC>(wParam);
         SetTextColor(dc, RGB(219, 228, 255));
+        SetBkMode(dc, OPAQUE);
         SetBkColor(dc, RGB(26, 34, 64));
         static HBRUSH bg = CreateSolidBrush(RGB(26, 34, 64));
         return reinterpret_cast<LRESULT>(bg);
